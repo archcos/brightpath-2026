@@ -41,13 +41,12 @@ export default function SignInScreen() {
       tab
       hero={
         <View style={styles.hero}>
-          <Image source={require('@/assets/images/logo.png')} style={styles.logo} alt="" />
-          <ThemedText type="title" themeColor="onHero">
-            Bright
-            <ThemedText type="title" themeColor="sun">
-              Path
-            </ThemedText>
-          </ThemedText>
+          <Image
+            source={require('@/assets/images/logo.png')}
+            style={styles.logo}
+            contentFit="contain"
+            alt="BrightPath Assistant"
+          />
           <ThemedText themeColor="onHeroMuted" style={styles.center}>
             Learn today. Be ready for tomorrow.
           </ThemedText>
@@ -110,7 +109,7 @@ export default function SignInScreen() {
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.four },
-  logo: { width: 80, height: 80, borderRadius: Radius.lg },
+  logo: { width: '100%', maxWidth: 300, aspectRatio: 4.1 },
   center: { textAlign: 'center' },
   form: { gap: Spacing.three, padding: Spacing.four },
   error: { borderRadius: Radius.sm, padding: Spacing.two + 2 },
