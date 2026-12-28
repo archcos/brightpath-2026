@@ -22,15 +22,15 @@ const USERNAME = /^[a-z0-9._]{3,30}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const HINT: Record<AccountType, string> = {
-  parent: 'After signing up, connect your child using the student code from their school.',
-  teacher: "Teacher accounts need approval. Your school's admin will review your account and assign your classes.",
-  admin: 'School admin accounts need approval from a BrightPath super admin before you can manage your school.',
+  parent: "Next, you'll connect your child with a code from their school.",
+  teacher: "Your school's admin approves your account.",
+  admin: 'BrightPath approves your account.',
 };
 
 const ACCOUNT_TYPES: SelectOption<AccountType>[] = [
-  { value: 'parent', label: 'Parent / Guardian', description: "Follow your child's lessons and schoolwork" },
-  { value: 'teacher', label: 'Teacher', description: 'Post lesson summaries and activities (needs approval)' },
-  { value: 'admin', label: 'School admin', description: "Manage your school's accounts (needs approval)" },
+  { value: 'parent', label: 'Parent / Guardian', description: "Follow your child's learning" },
+  { value: 'teacher', label: 'Teacher', description: 'Needs school approval' },
+  { value: 'admin', label: 'School admin', description: 'Needs BrightPath approval' },
 ];
 
 export default function SignUpScreen() {
@@ -149,7 +149,7 @@ export default function SignUpScreen() {
       </Card>
       <Button
         variant="ghost"
-        label="Already have an account? Sign in"
+        label="I already have an account"
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/sign-in'))}
       />
     </Screen>

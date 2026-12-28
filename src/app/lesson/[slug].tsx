@@ -2,17 +2,18 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { SubjectIcon, SubjectLabel } from '@/components/subject-icon';
+import { SubjectIcon } from '@/components/subject-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Icon, IconTile, type IconName } from '@/components/ui/icon';
 import { ErrorState, Loading } from '@/components/ui/query-state';
 import { Screen } from '@/components/ui/screen';
-import { Radius, Spacing } from '@/constants/theme';
+import { HeaderActionInset, Radius, Spacing } from '@/constants/theme';
 import { useLesson, useMarkLessonViewed, useSetActivityStatus, useToggleSaved } from '@/hooks/queries';
 import { useTheme } from '@/hooks/use-theme';
-import { activityBadge, formatLongDate, formatMonthDay, formatTime } from '@/utils/format';
+import { activityBadge, formatMonthDay, formatRelativeDay, formatTime } from '@/utils/format';
 
 export default function LessonScreen() {
   const theme = useTheme();
@@ -38,63 +39,59 @@ export default function LessonScreen() {
           headerRight: () => (
             <Pressable
               hitSlop={12}
+              style={{ marginRight: HeaderActionInset }}
               accessibilityRole="button"
               accessibilityLabel={lesson.saved ? 'Remove from saved' : 'Save lesson'}
               accessibilityState={{ busy: toggleSaved.isPending }}
               disabled={toggleSaved.isPending}
               onPress={() => toggleSaved.mutate({ type: 'lesson', itemId: lesson.id, saved: lesson.saved })}>
-              <ThemedText style={styles.headerIcon}>{lesson.saved ? '🔖' : '📑'}</ThemedText>
+              <Icon name={lesson.saved ? 'bookmarked' : 'bookmark'} color="primary" />
             </Pressable>
           ),
         }}
       />
 
-      <View style={styles.hero}>
-        <View style={styles.row}>
-          <SubjectIcon subject={lesson.subject} size={32} />
-          <SubjectLabel subject={lesson.subject} />
-        </View>
+      {/* A light tint of the subject color, so dark text stays readable on every subject. */}
+      <View style={[styles.hero, { backgroundColor: `${lesson.subject.color}22` }]}>
+        <SubjectIcon subject={lesson.subject} size={56} />
         <ThemedText type="title">{lesson.title}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          👤 {lesson.teacher}
+        <ThemedText type="small">
+          {lesson.subject.name} • {lesson.teacher}
         </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          📅 {formatLongDate(lesson.startsAt)}
+        <ThemedText type="small">
+          {formatRelativeDay(lesson.startsAt)}, {formatTime(lesson.startsAt)} • {lesson.durationMin} min
         </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          🕘 {formatTime(lesson.startsAt)} • {lesson.durationMin}-minute class
-        </ThemedText>
-        <Badge label={lesson.summaryStatus === 'ready' ? '✨ AI Lesson Summary' : 'Preparing summary'} tone="info" />
-        {lesson.summaryLive && <Badge label="🔴 Class in progress — full summary after class" tone="danger" />}
+        {lesson.summaryLive && <Badge label="Class in progress" tone="danger" />}
       </View>
 
       {lesson.summaryStatus !== 'ready' ? (
         <Card>
-          <ThemedText type="subtitle">The summary is being prepared</ThemedText>
+          <Heading icon="waiting" title="Summary on its way" />
           <ThemedText type="small" themeColor="textSecondary">
-            Check back soon — we&apos;ll notify you when it&apos;s ready.
+            We&apos;ll notify you when it&apos;s ready.
           </ThemedText>
         </Card>
       ) : (
         <>
           <Card>
-            <ThemedText type="subtitle">What They Learned</ThemedText>
+            <Heading icon="sparkles" title="What they learned" />
             <ThemedText>{lesson.summary}</ThemedText>
           </Card>
 
           <Card>
-            <ThemedText type="subtitle">Key Learning Points</ThemedText>
+            <Heading icon="check" title="Key points" />
             {lesson.keyPoints.map((p, i) => (
-              <ThemedText key={i}>
-                {p.emoji} {p.text}
-              </ThemedText>
+              <View key={i} style={styles.point}>
+                <ThemedText>{p.emoji}</ThemedText>
+                <ThemedText style={styles.flex}>{p.text}</ThemedText>
+              </View>
             ))}
           </Card>
 
           <Card>
-            <ThemedText type="subtitle">Important Words</ThemedText>
+            <Heading icon="book" title="Words to know" />
             <ThemedText type="caption" themeColor="textSecondary">
-              Tap a word to save it for review.
+              Tap to save
             </ThemedText>
             <View style={styles.wrap}>
               {lesson.words.map((w) => (
@@ -120,38 +117,29 @@ export default function LessonScreen() {
 
           {lesson.rememberThis && (
             <Card tone="warningSoft">
-              <ThemedText type="subtitle">💡 Remember This</ThemedText>
+              <Heading icon="lightbulb" title="Remember" />
               <ThemedText>{lesson.rememberThis}</ThemedText>
             </Card>
           )}
 
-          <Card tone="primarySoft">
-            <ThemedText type="subtitle">Help Your Child Review</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              Simple ways to support this lesson at home.
-            </ThemedText>
-            {lesson.askChild && <Tip label="Ask your child" text={`“${lesson.askChild}”`} />}
-            {lesson.tryTogether && <Tip label="Try together" text={lesson.tryTogether} />}
-            {lesson.words.length > 0 && <Tip label="Review" text={lesson.words.map((w) => w.word).join(' • ')} />}
-          </Card>
+          {(lesson.askChild || lesson.tryTogether) && (
+            <Card tone="primarySoft">
+              <Heading icon="home" title="Try at home" />
+              {lesson.askChild && <Tip icon="speech" label="Ask" text={`“${lesson.askChild}”`} />}
+              {lesson.tryTogether && <Tip icon="people" label="Do together" text={lesson.tryTogether} />}
+            </Card>
+          )}
         </>
       )}
 
-      <Card>
-        <ThemedText type="subtitle">Assignments & Activities</ThemedText>
-        {lesson.activities.length === 0 ? (
-          <ThemedText type="small" themeColor="textSecondary">
-            No assignment was given for this lesson.
-          </ThemedText>
-        ) : (
-          lesson.activities.map((a) => {
+      {lesson.activities.length > 0 && (
+        <Card>
+          <Heading icon="assignment" title="Schoolwork" />
+          {lesson.activities.map((a) => {
             const badge = activityBadge(a.state, a.status);
             return (
-              <View key={a.id} style={[styles.activity, { borderColor: theme.border }]}>
-                <ThemedText type="label">{a.title}</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  {a.description}
-                </ThemedText>
+              <View key={a.id} style={styles.activity}>
+                <ThemedText type="smallBold">{a.title}</ThemedText>
                 <View style={styles.row}>
                   <Badge label={badge.label} tone={badge.tone} />
                   <ThemedText type="caption" themeColor="textSecondary">
@@ -177,35 +165,47 @@ export default function LessonScreen() {
                 </View>
               </View>
             );
-          })
-        )}
-      </Card>
+          })}
+        </Card>
+      )}
 
-      <ThemedText type="caption" themeColor="textSecondary">
-        This summary was created with AI from the classroom lesson. Teachers can review and correct summaries, so check
-        with your child&apos;s teacher for anything important.
-      </ThemedText>
+      {lesson.summaryStatus === 'ready' && (
+        <ThemedText type="caption" themeColor="textSecondary" style={styles.center}>
+          Made with AI. Check with the teacher for anything important.
+        </ThemedText>
+      )}
     </Screen>
   );
 }
 
-function Tip({ label, text }: { label: string; text: string }) {
+function Heading({ icon, title }: { icon: IconName; title: string }) {
   return (
-    <View style={styles.tip}>
-      <ThemedText type="label" themeColor="primary">
-        {label}
-      </ThemedText>
-      <ThemedText>{text}</ThemedText>
+    <View style={styles.row}>
+      <Icon name={icon} color="primary" />
+      <ThemedText type="subtitle">{title}</ThemedText>
+    </View>
+  );
+}
+
+function Tip({ icon, label, text }: { icon: IconName; label: string; text: string }) {
+  return (
+    <View style={styles.point}>
+      <IconTile icon={icon} size={36} />
+      <View style={styles.flex}>
+        <ThemedText type="smallBold">{label}</ThemedText>
+        <ThemedText type="small">{text}</ThemedText>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { gap: Spacing.two },
+  hero: { gap: Spacing.two, padding: Spacing.four, borderRadius: Radius.lg },
+  flex: { flex: 1 },
+  center: { textAlign: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexWrap: 'wrap' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   word: { borderRadius: Radius.pill, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
-  tip: { gap: Spacing.one, marginTop: Spacing.two },
-  activity: { gap: Spacing.two, paddingTop: Spacing.two, borderTopWidth: StyleSheet.hairlineWidth },
-  headerIcon: { fontSize: 22, lineHeight: 28 },
+  point: { flexDirection: 'row', gap: Spacing.two + Spacing.one, marginTop: Spacing.one },
+  activity: { gap: Spacing.two, paddingTop: Spacing.two },
 });

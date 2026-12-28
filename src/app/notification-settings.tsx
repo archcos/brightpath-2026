@@ -1,6 +1,6 @@
 import { Switch } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
+import { NOTIFICATION_ICON } from '@/components/notification-icon';
 import { Card } from '@/components/ui/card';
 import { ListRow } from '@/components/ui/list-row';
 import { ErrorState, Loading } from '@/components/ui/query-state';
@@ -9,16 +9,16 @@ import { useNotificationPreferences, useSetNotificationPreference } from '@/hook
 import { useTheme } from '@/hooks/use-theme';
 import type { NotificationType } from '@/types/api';
 
-const OPTIONS: { type: NotificationType; title: string; subtitle: string }[] = [
-  { type: 'lesson_summary', title: 'New Lesson Summary', subtitle: 'When a classroom summary is ready' },
-  { type: 'new_assignment', title: 'New Assignment', subtitle: 'When a new task is given' },
-  { type: 'due_tomorrow', title: 'Assignment Due Tomorrow', subtitle: "A day before it's due" },
-  { type: 'overdue', title: 'Overdue Assignment', subtitle: 'When something is past its due date' },
-  { type: 'quiz_reminder', title: 'Quiz Reminder', subtitle: 'Before a quiz' },
-  { type: 'exam_reminder', title: 'Exam Reminder', subtitle: 'Before an exam' },
-  { type: 'school_event', title: 'School Events', subtitle: 'Activities and school dates' },
-  { type: 'assignment_completed', title: 'Assignment Completed', subtitle: 'When your child finishes a task' },
-  { type: 'weekly_summary', title: 'Weekly Summary', subtitle: "Your child's week, every Sunday" },
+const OPTIONS: { type: NotificationType; title: string }[] = [
+  { type: 'lesson_summary', title: 'New lesson summary' },
+  { type: 'new_assignment', title: 'New assignment' },
+  { type: 'due_tomorrow', title: 'Due tomorrow' },
+  { type: 'overdue', title: 'Overdue' },
+  { type: 'quiz_reminder', title: 'Quiz reminder' },
+  { type: 'exam_reminder', title: 'Exam reminder' },
+  { type: 'school_event', title: 'School events' },
+  { type: 'assignment_completed', title: 'Assignment completed' },
+  { type: 'weekly_summary', title: 'Weekly summary (Sundays)' },
 ];
 
 export default function NotificationSettingsScreen() {
@@ -28,7 +28,6 @@ export default function NotificationSettingsScreen() {
 
   return (
     <Screen>
-      <ThemedText themeColor="textSecondary">Choose which updates about your child you&apos;d like to receive.</ThemedText>
       {isLoading ? (
         <Loading />
       ) : error || !data ? (
@@ -39,7 +38,7 @@ export default function NotificationSettingsScreen() {
             <ListRow
               key={o.type}
               title={o.title}
-              subtitle={o.subtitle}
+              {...NOTIFICATION_ICON[o.type]}
               right={
                 <Switch
                   value={data[o.type]}
@@ -52,9 +51,6 @@ export default function NotificationSettingsScreen() {
           ))}
         </Card>
       )}
-      <ThemedText type="caption" themeColor="textSecondary">
-        Preferences are saved to your account and apply on all your devices.
-      </ThemedText>
     </Screen>
   );
 }

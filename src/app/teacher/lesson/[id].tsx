@@ -205,15 +205,14 @@ function LessonForm({ id, initial, classes, pastClasses, archived, aiSummary }: 
       {archived && (
         <Card tone="warningSoft">
           <ThemedText type="smallBold">This lesson is archived</ThemedText>
-          <ThemedText type="small">Parents can&apos;t see it. Restore it to make it visible again.</ThemedText>
+          <ThemedText type="small">Hidden from parents.</ThemedText>
         </Card>
       )}
       {aiSummary && !archived && (
         <Card tone="infoSoft">
-          <ThemedText type="smallBold">🤖 AI summary from your recording</ThemedText>
+          <ThemedText type="smallBold">AI summary, shared with parents</ThemedText>
           <ThemedText type="small">
-            It&apos;s already shared with parents. When the class ends, the AI replaces it with a summary of the whole
-            lesson. Saving your own changes stops the AI from changing it.
+            It may update until class ends. Once you save an edit, the AI won&apos;t change it.
           </ThemedText>
         </Card>
       )}
@@ -238,7 +237,7 @@ function LessonForm({ id, initial, classes, pastClasses, archived, aiSummary }: 
           </View>
         </View>
         <Select
-          label="Duration (how long the lesson lasted)"
+          label="Duration"
           options={durationOptions(form.durationMin)}
           value={form.durationMin}
           onChange={set('durationMin')}
@@ -251,11 +250,11 @@ function LessonForm({ id, initial, classes, pastClasses, archived, aiSummary }: 
         <Select<Form['summaryStatus']>
           label="Summary status"
           options={[
-            { value: 'preparing', label: 'Draft', description: "Parents see the lesson but not the summary yet" },
+            { value: 'preparing', label: 'Draft', description: 'Summary hidden from parents' },
             {
               value: 'ready',
               label: 'Published to parents',
-              description: 'Parents of every student in this section are notified',
+              description: 'Notifies all parents in this section',
             },
           ]}
           value={form.summaryStatus}
@@ -264,7 +263,7 @@ function LessonForm({ id, initial, classes, pastClasses, archived, aiSummary }: 
         />
         <TextField label="What they learned" multiline minLines={6} maxLines={Infinity} editable={editing} value={form.summary} onChangeText={set('summary')} maxLength={5000} />
         <TextField
-          label="Key learning points (one per line, optional emoji first)"
+          label="Key points (one per line)"
           multiline
           editable={editing}
           maxLength={2600}
@@ -290,10 +289,8 @@ function LessonForm({ id, initial, classes, pastClasses, archived, aiSummary }: 
         </>
       ) : readOnly ? (
         <Card tone="infoSoft">
-          <ThemedText type="smallBold">Past class — read-only</ThemedText>
-          <ThemedText type="small">
-            You no longer teach this class, so this lesson can&apos;t be changed. Ask your school admin if that&apos;s a mistake.
-          </ThemedText>
+          <ThemedText type="smallBold">Past class • view only</ThemedText>
+          <ThemedText type="small">You no longer teach this class.</ThemedText>
         </Card>
       ) : (
         <Button label="Edit lesson" onPress={() => setEditing(true)} />

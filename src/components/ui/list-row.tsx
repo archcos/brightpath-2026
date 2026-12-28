@@ -2,26 +2,30 @@ import { type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { Avatar } from '@/components/ui/avatar';
+import { Icon, IconTile, type IconName, type Tone } from '@/components/ui/icon';
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 
 type ListRowProps = {
-  icon?: string;
+  icon?: IconName;
+  tone?: Tone;
+  /** An emoji avatar instead of an icon. */
+  avatar?: string;
   title: string;
   subtitle?: string;
   right?: ReactNode;
   onPress?: () => void;
 };
 
-export function ListRow({ icon, title, subtitle, right, onPress }: ListRowProps) {
-  const theme = useTheme();
+export function ListRow({ icon, tone, avatar, title, subtitle, right, onPress }: ListRowProps) {
   return (
     <Pressable
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
-      style={({ pressed }) => [styles.row, { borderColor: theme.border }, pressed && styles.pressed]}>
-      {icon && <ThemedText style={styles.icon}>{icon}</ThemedText>}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+      {icon && <IconTile icon={icon} tone={tone} size={38} />}
+      {avatar && <Avatar emoji={avatar} />}
       <View style={styles.text}>
         <ThemedText type="smallBold">{title}</ThemedText>
         {subtitle && (
@@ -30,7 +34,7 @@ export function ListRow({ icon, title, subtitle, right, onPress }: ListRowProps)
           </ThemedText>
         )}
       </View>
-      {right ?? (onPress && <ThemedText themeColor="textSecondary">›</ThemedText>)}
+      {right ?? (onPress && <Icon name="chevronRight" color="textSecondary" />)}
     </Pressable>
   );
 }
@@ -40,10 +44,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
-    paddingVertical: Spacing.three,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    minHeight: 48,
+    paddingVertical: Spacing.one,
   },
-  icon: { fontSize: 20, width: 28, textAlign: 'center' },
   text: { flex: 1, gap: Spacing.half },
   pressed: { opacity: 0.6 },
 });

@@ -1,19 +1,19 @@
 import { useMemo, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { LessonRow } from '@/components/lesson-card';
 import { ThemedText } from '@/components/themed-text';
 import { Pager } from '@/components/ui/pager';
+import { SearchField } from '@/components/ui/search-field';
 import { FilterRow, Select } from '@/components/ui/select';
 import { EmptyState, ErrorState, Loading } from '@/components/ui/query-state';
 import { Screen } from '@/components/ui/screen';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useChildProfile, useLessons } from '@/hooks/queries';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { useTheme } from '@/hooks/use-theme';
 import type { LessonRange } from '@/services/brightpath';
 import type { Lesson } from '@/types/api';
-import { formatLongDate, formatRelativeDay } from '@/utils/format';
+import { formatRelativeDay } from '@/utils/format';
 
 const RANGES: { value: LessonRange; label: string }[] = [
   { value: 'week', label: 'This Week' },
@@ -22,7 +22,6 @@ const RANGES: { value: LessonRange; label: string }[] = [
 ];
 
 export default function LessonsScreen() {
-  const theme = useTheme();
   const [subject, setSubject] = useState('all');
   const [range, setRange] = useState<LessonRange>('week');
   const [search, setSearch] = useState('');
@@ -52,22 +51,25 @@ export default function LessonsScreen() {
   ];
 
   return (
-    <Screen tab refreshing={isRefetching} onRefresh={refetch}>
-      <View style={styles.gap}>
-        <ThemedText type="title">Lessons</ThemedText>
-        <ThemedText themeColor="textSecondary">Every classroom lesson, summarized for you.</ThemedText>
-      </View>
-      <TextInput
-        value={search}
-        onChangeText={(v) => {
-          setSearch(v);
-          setPage(1);
-        }}
-        placeholder="🔍  Search lessons, subjects, teachers…"
-        placeholderTextColor={theme.textSecondary}
-        accessibilityLabel="Search lessons"
-        style={[styles.search, { color: theme.text, backgroundColor: theme.backgroundElement, borderColor: theme.border }]}
-      />
+    <Screen
+      tab
+      refreshing={isRefetching}
+      onRefresh={refetch}
+      hero={
+        <>
+          <ThemedText type="title" themeColor="onHero">
+            Lessons
+          </ThemedText>
+          <SearchField
+            value={search}
+            onChangeText={(v) => {
+              setSearch(v);
+              setPage(1);
+            }}
+            placeholder="Search lessons"
+          />
+        </>
+      }>
       <FilterRow>
         <Select
           compact
@@ -96,13 +98,11 @@ export default function LessonsScreen() {
       ) : error ? (
         <ErrorState error={error} onRetry={refetch} />
       ) : groups.length === 0 ? (
-        <EmptyState title="No lessons found" message="Try another subject or date range." />
+        <EmptyState icon="search" title="No lessons found" />
       ) : (
         groups.map(([day, lessons]) => (
           <View key={day} style={styles.gap}>
-            <ThemedText type="smallBold" themeColor="textSecondary">
-              {formatRelativeDay(day)} • {formatLongDate(day)}
-            </ThemedText>
+            <ThemedText type="subtitle">{formatRelativeDay(day)}</ThemedText>
             {lessons.map((l) => (
               <LessonRow key={l.id} lesson={l} />
             ))}
@@ -116,5 +116,4 @@ export default function LessonsScreen() {
 
 const styles = StyleSheet.create({
   gap: { gap: Spacing.two },
-  search: { minHeight: 48, borderRadius: Radius.md, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: Spacing.three, fontSize: 16 },
 });

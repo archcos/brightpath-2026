@@ -85,7 +85,7 @@ export default function ForgotPasswordScreen() {
         {step === 'login' && (
           <>
             <ThemedText themeColor="textSecondary">
-              Enter your email or username. We&apos;ll email you a 6-digit code to set a new password.
+              We&apos;ll email you a 6-digit code.
             </ThemedText>
             <TextField
               label="Email or username"
@@ -105,8 +105,7 @@ export default function ForgotPasswordScreen() {
         {step === 'code' && (
           <>
             <ThemedText themeColor="textSecondary" accessibilityLiveRegion="polite">
-              If an account matches, we sent a code to its email. It expires in 15 minutes. Check your spam folder if
-              you don&apos;t see it.
+              If the account exists, we emailed a code. It lasts 15 minutes. Check spam too.
             </ThemedText>
             <TextField
               label="6-digit code"
@@ -124,7 +123,7 @@ export default function ForgotPasswordScreen() {
         {step === 'password' && (
           <>
             <ThemedText themeColor="textSecondary" accessibilityLiveRegion="polite">
-              Code confirmed. Choose a new password.
+              Choose a new password.
             </ThemedText>
             <TextField
               label="New password"
@@ -138,7 +137,7 @@ export default function ForgotPasswordScreen() {
               onSubmitEditing={reset}
             />
             <ThemedText type="caption" themeColor="textSecondary">
-              At least 8 characters. You&apos;ll be signed out on your other devices.
+              At least 8 characters. Other devices will be signed out.
             </ThemedText>
           </>
         )}
@@ -160,7 +159,7 @@ export default function ForgotPasswordScreen() {
               disabled={!canSend}
             />
             <ThemedText type="caption" themeColor="textSecondary" style={styles.center}>
-              You can get up to 5 codes an hour.
+              Up to 5 codes an hour
             </ThemedText>
           </>
         )}

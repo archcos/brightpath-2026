@@ -32,22 +32,16 @@ export default function SettingsScreen() {
     <Screen>
       {user && (
         <Card>
-          <ThemedText type="label" themeColor="textSecondary">
-            Account
-          </ThemedText>
           <ListRow
-            icon={user.avatar}
+            avatar={user.avatar}
             title={user.displayName}
-            subtitle={`@${user.username} • ${user.email}\n${ROLE_LABEL[user.role]}${user.school ? ` • ${user.school.name}` : ''}`}
+            subtitle={`${user.email}\n${ROLE_LABEL[user.role]}${user.school ? ` • ${user.school.name}` : ''}`}
           />
-          <Button small variant="ghost" label="Sign out of this device" onPress={confirmSignOut} />
+          <Button small variant="danger" icon="signOut" label="Sign out" onPress={confirmSignOut} />
         </Card>
       )}
 
       <Card>
-        <ThemedText type="label" themeColor="textSecondary">
-          Appearance
-        </ThemedText>
         <ThemedText type="smallBold">Theme</ThemedText>
         <Segmented<Settings['theme']>
           options={[
@@ -61,10 +55,7 @@ export default function SettingsScreen() {
       </Card>
 
       <Card>
-        <ThemedText type="label" themeColor="textSecondary">
-          Accessibility
-        </ThemedText>
-        <ThemedText type="smallBold">Text Size</ThemedText>
+        <ThemedText type="smallBold">Text size</ThemedText>
         <Segmented<Settings['textSize']>
           options={[
             { value: 'small', label: 'Small' },
@@ -75,7 +66,8 @@ export default function SettingsScreen() {
           onChange={(v) => update({ textSize: v })}
         />
         <ListRow
-          title="High Contrast"
+          icon="show"
+          title="High contrast"
           right={
             <Switch
               value={settings.highContrast}
@@ -86,7 +78,9 @@ export default function SettingsScreen() {
           }
         />
         <ListRow
-          title="Reduce Animations"
+          icon="sparkles"
+          tone="info"
+          title="Reduce animations"
           right={
             <Switch
               value={settings.reduceMotion}
@@ -98,15 +92,10 @@ export default function SettingsScreen() {
         />
       </Card>
 
-      <Card>
-        <ThemedText type="label" themeColor="textSecondary">
-          About
-        </ThemedText>
-        <ListRow title="About BrightPath" subtitle="Learn today. Be ready for tomorrow." />
-        <ListRow title="Version" right={<ThemedText type="small">{Constants.expoConfig?.version ?? '1.0.0'}</ThemedText>} />
-      </Card>
-
-      <Button variant="danger" label="Reset Settings" onPress={confirmReset} />
+      <Button variant="ghost" label="Reset settings" onPress={confirmReset} />
+      <ThemedText type="caption" themeColor="textSecondary" style={{ textAlign: 'center' }}>
+        BrightPath {Constants.expoConfig?.version ?? '1.0.0'}
+      </ThemedText>
     </Screen>
   );
 }

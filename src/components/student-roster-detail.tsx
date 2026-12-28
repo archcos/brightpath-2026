@@ -4,6 +4,7 @@ import { Share, StyleSheet, View } from 'react-native';
 
 import { SEX_LABEL } from '@/components/sex-field';
 import { ThemedText } from '@/components/themed-text';
+import { Avatar } from '@/components/ui/avatar';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -92,17 +93,15 @@ export function StudentRosterDetail({ kind, id }: { kind: RosterKind; id: number
     <Screen>
       <Stack.Screen options={{ title: student.fullName }} />
       <Card>
-        <ThemedText type="heading">
-          {student.avatar} {student.fullName}
-        </ThemedText>
+        <Avatar emoji={student.avatar} size={64} />
+        <ThemedText type="heading">{student.fullName}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {sectionName(student.section.grade, student.section.name)} • {student.section.schoolYear}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          {student.sex ? `${SEX_LABEL[student.sex]} • ` : ''}Born {formatLongDate(student.birthDate)}, {student.birthDate.slice(0, 4)} • Student ID{' '}
-          {student.studentCode}
+          {student.sex ? `${SEX_LABEL[student.sex]} • ` : ''}Born {formatLongDate(student.birthDate)}, {student.birthDate.slice(0, 4)} • ID {student.studentCode}
         </ThemedText>
-        {!active && <Badge label="Inactive — hidden from class lists" tone="warning" />}
+        {!active && <Badge label="Inactive" tone="warning" />}
       </Card>
 
       {error && (
@@ -111,10 +110,10 @@ export function StudentRosterDetail({ kind, id }: { kind: RosterKind; id: number
         </ThemedText>
       )}
 
-      <Section title={`Parents (${parents.length})`} subtitle="Everyone who can see this child's lessons and activities.">
+      <Section title={`Parents (${parents.length})`}>
         {parents.length === 0 ? (
           <ThemedText type="small" themeColor="textSecondary">
-            No parent is connected yet. Give one parent a code below.
+            No parent yet. Share a code below.
           </ThemedText>
         ) : (
           parents.map((p) => (
@@ -125,7 +124,7 @@ export function StudentRosterDetail({ kind, id }: { kind: RosterKind; id: number
               </ThemedText>
               <ThemedText type="caption" themeColor="textSecondary">
                 Connected {when(p.connectedAt)}
-                {p.code ? ` with code ${p.code}` : ' (before one-time codes)'}
+                {p.code ? ` • ${p.code}` : ''}
               </ThemedText>
               {p.status !== 'active' && <Badge label={`Account ${p.status}`} tone="warning" />}
               <Button variant="danger" small label="Remove parent" onPress={() => removeParent(p)} loading={remove.isPending && remove.variables?.parentId === p.id} />
@@ -136,11 +135,11 @@ export function StudentRosterDetail({ kind, id }: { kind: RosterKind; id: number
 
       <Section
         title="Connection codes"
-        subtitle="Each code connects one parent, once. Give each parent their own code; nobody else can use it after them.">
-        {active && <Button label="+ New code" onPress={newCode} loading={issue.isPending} />}
+        subtitle="One code per parent. Each works once.">
+        {active && <Button icon="plus" label="New code" onPress={newCode} loading={issue.isPending} />}
         {codes.length === 0 && (
           <ThemedText type="small" themeColor="textSecondary">
-            No codes issued yet.
+            No codes yet.
           </ThemedText>
         )}
         {codes.map((c) => (
@@ -159,7 +158,7 @@ export function StudentRosterDetail({ kind, id }: { kind: RosterKind; id: number
                   : c.state === 'expired'
                     ? `Expired ${formatMonthDay(c.expiresAt)}`
                     : `Expires ${formatMonthDay(c.expiresAt)}`}
-              {` • made by ${c.createdBy} ${formatMonthDay(c.createdAt)}`}
+              {` • by ${c.createdBy}`}
             </ThemedText>
             {c.state === 'active' && (
               <View style={styles.row}>

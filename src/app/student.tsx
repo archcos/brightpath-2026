@@ -6,15 +6,17 @@ import { ActivityCard } from '@/components/activity-card';
 import { LessonRow } from '@/components/lesson-card';
 import { SubjectIcon } from '@/components/subject-icon';
 import { ThemedText } from '@/components/themed-text';
+import { Avatar } from '@/components/ui/avatar';
 import { Card } from '@/components/ui/card';
-import { ErrorState, Loading } from '@/components/ui/query-state';
+import { Icon } from '@/components/ui/icon';
+import { ListRow } from '@/components/ui/list-row';
+import { EmptyState, ErrorState, Loading } from '@/components/ui/query-state';
 import { Screen } from '@/components/ui/screen';
 import { Section } from '@/components/ui/section';
 import { Radius, Spacing } from '@/constants/theme';
 import { useChild } from '@/context/child-context';
 import { useChildProfile, useOverview } from '@/hooks/queries';
 import { useTheme } from '@/hooks/use-theme';
-import { sectionName } from '@/utils/format';
 
 const exitStudentMode = () => (router.canGoBack() ? router.back() : router.replace('/profile'));
 
@@ -37,7 +39,10 @@ export default function StudentModeScreen() {
   );
 
   return (
-    <Screen tab>
+    <Screen
+      tab
+      hero={
+        <>
       <Pressable
         onLongPress={exitStudentMode}
         delayLongPress={800}
@@ -46,24 +51,22 @@ export default function StudentModeScreen() {
         accessibilityHint="Press and hold to return to Parent Mode"
         style={({ pressed }) => [
           styles.exit,
-          { borderColor: theme.border, backgroundColor: pressed ? theme.primarySoft : theme.backgroundElement },
+          { backgroundColor: theme.heroSoft },
+          pressed && styles.pressed,
         ]}>
-        <ThemedText type="caption" themeColor="textSecondary">
-          🔒 Press and hold to return to Parent Mode
-        </ThemedText>
-      </Pressable>
-      <Card tone="primarySoft" style={styles.hero}>
-        <ThemedText style={styles.avatar}>{child?.avatar}</ThemedText>
-        <ThemedText type="label" themeColor="primary">
-          Student Mode
-        </ThemedText>
-        <ThemedText type="title">
-          Hi, {child?.firstName}! 👋
-        </ThemedText>
-        <ThemedText themeColor="textSecondary">
-          {child ? sectionName(child.grade, child.section) : null}
-        </ThemedText>
-      </Card>
+            <Icon name="lock" size={16} color="onHero" />
+            <ThemedText type="caption" themeColor="onHero">
+              Hold for parent mode
+            </ThemedText>
+          </Pressable>
+          <View style={styles.hero}>
+            <Avatar emoji={child?.avatar} size={88} />
+            <ThemedText type="title" themeColor="onHero">
+              Hi, {child?.firstName}!
+            </ThemedText>
+          </View>
+        </>
+      }>
 
       {overview.isLoading ? (
         <Loading />
@@ -71,16 +74,16 @@ export default function StudentModeScreen() {
         <ErrorState error={overview.error} onRetry={overview.refetch} />
       ) : (
         <>
-          <Section title="Today's Lessons">
+          <Section title="Today's lessons">
             {data.todayLessons.length === 0 ? (
-              <ThemedText themeColor="textSecondary">No lessons recorded today yet. 📚</ThemedText>
+              <EmptyState icon="book" title="No lessons yet today" />
             ) : (
               data.todayLessons.map((l) => <LessonRow key={l.id} lesson={l} />)
             )}
           </Section>
 
           {profile.data && (
-            <Section title="My Subjects">
+            <Section title="My subjects">
               <View style={styles.subjects}>
                 {profile.data.subjects.map((s) => (
                   <Card key={s.code} style={styles.subject}>
@@ -94,26 +97,19 @@ export default function StudentModeScreen() {
             </Section>
           )}
 
-          <Section title="What I Need To Do">
+          <Section title="To do">
             {data.needsAttention.length === 0 ? (
-              <ThemedText themeColor="textSecondary">All done for now. Great job! 🎉</ThemedText>
+              <EmptyState icon="party" title="All done. Great job!" />
             ) : (
               data.needsAttention.map((a) => <ActivityCard key={a.id} activity={a} />)
             )}
           </Section>
 
-          <Card onPress={() => router.push('/saved')}>
-            <ThemedText type="subtitle">🔖 Saved lessons & words</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {data.week.lessonsReviewed} lessons reviewed this week. Reading a summary again helps it stick.
-            </ThemedText>
+          <Card>
+            <ListRow icon="bookmarked" tone="warning" title="Saved" onPress={() => router.push('/saved')} />
           </Card>
         </>
       )}
-
-      <ThemedText type="caption" themeColor="textSecondary" style={styles.center}>
-        Ask a parent to switch back to Parent Mode anytime.
-      </ThemedText>
     </Screen>
   );
 }
@@ -121,13 +117,15 @@ export default function StudentModeScreen() {
 const styles = StyleSheet.create({
   exit: {
     alignSelf: 'flex-start',
-    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
     borderRadius: Radius.pill,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
   },
-  hero: { alignItems: 'center' },
-  avatar: { fontSize: 48, lineHeight: 60 },
+  pressed: { opacity: 0.6 },
+  hero: { alignItems: 'center', gap: Spacing.two },
   subjects: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   subject: { width: 100, alignItems: 'center' },
   center: { textAlign: 'center' },

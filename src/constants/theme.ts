@@ -4,14 +4,14 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#111827',
-    textSecondary: '#6B7280',
-    background: '#F7F7FB',
+    text: '#12142B',
+    textSecondary: '#5B5F7A',
+    background: '#F5F7FF',
     backgroundElement: '#FFFFFF',
     backgroundSelected: '#EEF0FF',
-    border: '#E8E8EF',
-    primary: '#3730A3',
-    primarySoft: '#EEF0FF',
+    border: '#E3E6F3',
+    primary: '#1A36B4',
+    primarySoft: '#E6EBFF',
     onPrimary: '#FFFFFF',
     success: '#15803D',
     successSoft: '#DCFCE7',
@@ -21,17 +21,25 @@ export const Colors = {
     dangerSoft: '#FEE2E2',
     info: '#7C3AED',
     infoSoft: '#F3E8FF',
+    // Brand header band: the logo's blue, cyan and yellow.
+    hero: '#1A36B4',
+    onHero: '#FFFFFF',
+    onHeroMuted: '#CBD5FF',
+    heroSoft: 'rgba(255,255,255,0.16)',
+    cyan: '#22C3EE',
+    sun: '#F7E23B',
+    onSun: '#12142B',
   },
   dark: {
-    text: '#F3F4F6',
-    textSecondary: '#9CA3AF',
-    background: '#0B0B12',
-    backgroundElement: '#17171F',
-    backgroundSelected: '#25254A',
-    border: '#2A2A35',
-    primary: '#A5B4FC',
-    primarySoft: '#25254A',
-    onPrimary: '#111827',
+    text: '#EDEFFA',
+    textSecondary: '#A2A7C4',
+    background: '#0B0D1C',
+    backgroundElement: '#151938',
+    backgroundSelected: '#1E2350',
+    border: '#262B55',
+    primary: '#8FA6FF',
+    primarySoft: '#1E2350',
+    onPrimary: '#0B0D1C',
     success: '#4ADE80',
     successSoft: '#14331F',
     warning: '#FBBF24',
@@ -40,6 +48,14 @@ export const Colors = {
     dangerSoft: '#3B1414',
     info: '#C4B5FD',
     infoSoft: '#2A1F45',
+    // Brand header band: the logo's blue, cyan and yellow.
+    hero: '#182C92',
+    onHero: '#FFFFFF',
+    onHeroMuted: '#CBD5FF',
+    heroSoft: 'rgba(255,255,255,0.16)',
+    cyan: '#22C3EE',
+    sun: '#F7E23B',
+    onSun: '#12142B',
   },
 } as const;
 
@@ -67,7 +83,11 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const Radius = { sm: 8, md: 14, lg: 20, pill: 999 } as const;
+export const Radius = { sm: 8, md: 14, lg: 24, pill: 999 } as const;
+
+export const CardShadow = '0 1px 2px rgba(18,20,43,0.04), 0 8px 24px -12px rgba(26,54,180,0.18)';
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80, web: 96 }) ?? 0;
+/** Keeps header buttons off the screen edge; the native headers already add their own margin. */
+export const HeaderActionInset = Platform.select({ web: 16, default: 0 });
 export const MaxContentWidth = 800;

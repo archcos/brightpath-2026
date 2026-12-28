@@ -80,6 +80,10 @@ export function formatRelativeDay(value: string): string {
   return formatMonthDay(value);
 }
 
+/** "Due today", "Due October 5". */
+export const dueLabel = (value: string) =>
+  `Due ${formatRelativeDay(value).replace(/^(Today|Yesterday|Tomorrow)$/, (day) => day.toLowerCase())}`;
+
 export function formatTimeAgo(value: string): string {
   const diff = dayDiff(value);
   if (diff === 0) return formatTime(value);

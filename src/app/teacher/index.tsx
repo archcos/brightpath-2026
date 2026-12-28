@@ -5,10 +5,14 @@ import { StyleSheet, View } from 'react-native';
 import { PendantStatus } from '@/components/pendant-status';
 import { StaffHeader } from '@/components/staff-header';
 import { StudentCard } from '@/components/student-card';
+import { ACTIVITY_ICON } from '@/components/activity-card';
+import { SubjectIcon } from '@/components/subject-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { IconTile } from '@/components/ui/icon';
+import { ListRow } from '@/components/ui/list-row';
 import { Segmented } from '@/components/ui/segmented';
 import { Pager } from '@/components/ui/pager';
 import { EmptyState, ErrorState, Loading } from '@/components/ui/query-state';
@@ -41,10 +45,10 @@ import { ACTIVITY_TYPE_LABEL, formatLongDate, formatMonthDay, formatTime, plural
 import { notificationHref } from '@/utils/notification-link';
 
 function lessonBadge(l: TeacherLesson) {
-  if (l.archived) return <Badge label="Archived — hidden from parents" tone="warning" />;
-  if (l.summaryLive) return <Badge label="Live — full summary after class" tone="danger" />;
+  if (l.archived) return <Badge label="Archived" tone="warning" />;
+  if (l.summaryLive) return <Badge label="Live" tone="danger" />;
   if (l.summaryStatus === 'ready') return <Badge label="Published" tone="success" />;
-  return <Badge label="Draft — preparing" tone="neutral" />;
+  return <Badge label="Draft" tone="neutral" />;
 }
 
 type Tab = 'lessons' | 'activities' | 'students';
@@ -130,20 +134,16 @@ export default function TeacherHome() {
     .map((l) => ({ value: String(l.id), label: l.title, description: `${formatLongDate(l.startsAt)} • ${formatTime(l.startsAt)}` }));
 
   return (
-    <Screen tab refreshing={refreshing} onRefresh={refresh}>
-      <StaffHeader eyebrow={user?.school?.name} subtitle="Here's what's happening in your classes. Post lesson summaries and activities for your students' families." />
+    <Screen tab refreshing={refreshing} onRefresh={refresh} hero={<StaffHeader eyebrow={user?.school?.name} />}>
 
       {pendant.data ? (
         <Card>
-          <PendantStatus pendant={pendant.data} heading="My recording pendant" />
+          <PendantStatus pendant={pendant.data} heading="My pendant" />
           <PendantKeyButton code={pendant.data.code} />
         </Card>
       ) : pendant.data === null ? (
-        <Card tone="primarySoft">
-          <ThemedText type="smallBold">🎙️ No recording pendant yet</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            Your lessons are recorded with a pendant you wear in class. Ask your school admin to give you one.
-          </ThemedText>
+        <Card>
+          <ListRow icon="mic" title="No pendant yet" subtitle="Ask your school admin for one to record lessons." />
         </Card>
       ) : null}
 
@@ -156,24 +156,25 @@ export default function TeacherHome() {
             const href = notificationHref(n.link);
             if (href) router.push(href);
           }}
-          accessibilityLabel={`${n.title}. ${n.body}`}>
-          <ThemedText type="smallBold">🔔 {n.title}</ThemedText>
-          <ThemedText type="small">{n.body}</ThemedText>
+          accessibilityLabel={`${n.title}. ${n.body}`}
+          style={styles.row}>
+          <IconTile icon="bell" tone="warning" />
+          <View style={styles.flex}>
+            <ThemedText type="smallBold">{n.title}</ThemedText>
+            <ThemedText type="caption">{n.body}</ThemedText>
+          </View>
         </Card>
       ))}
 
       {recordings.data?.map((r) => (
         <Card key={r.id} tone="primarySoft">
-          <ThemedText type="smallBold">
-            🎙️ Recording from {formatLongDate(r.startedAt)} • {formatTime(r.startedAt)}
-          </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {r.status === 'failed'
-              ? `Couldn't be summarized${r.error ? ` (${r.error})` : ''}. Pick its lesson to try again.`
-              : 'No lesson matched its time. Pick the lesson it belongs to and an AI summary draft will be made.'}
-          </ThemedText>
+          <ListRow
+            icon="mic"
+            title={r.status === 'failed' ? 'Recording not summarized' : 'Which lesson is this recording?'}
+            subtitle={`${formatMonthDay(r.startedAt)}, ${formatTime(r.startedAt)}${r.error ? ` • ${r.error}` : ''}`}
+          />
           <Select
-            label="Lesson"
+            label={r.status === 'failed' ? 'Pick its lesson to try again' : 'Lesson'}
             placeholder="Choose a lesson"
             searchPlaceholder="Search lessons"
             options={lessonOptions}
@@ -188,7 +189,7 @@ export default function TeacherHome() {
         </Card>
       ))}
 
-      <Section title="My Classes">
+      <Section title="My classes">
         {classes.isLoading ? (
           <Loading />
         ) : classes.error ? (
@@ -196,18 +197,19 @@ export default function TeacherHome() {
         ) : !hasClasses && !past.length ? (
           <>
             <EmptyState
-              title="No classes assigned yet"
-              message={canAddSection ? 'Add your section, or ask your school admin to assign your classes.' : 'An admin needs to assign your sections and subjects.'}
+              icon="people"
+              title="No classes yet"
+              message={canAddSection ? undefined : 'Your school admin assigns them.'}
             />
-            {canAddSection && <Button label="+ Add section" onPress={() => router.push('/teacher/new-section')} />}
+            {canAddSection && <Button icon="plus" label="Add section" onPress={() => router.push('/teacher/new-section')} />}
           </>
         ) : (
           <Card>
             <ThemedText type="small" themeColor="textSecondary">
               {yearClasses.length
-                ? `Teaching ${plural(yearClasses.length, 'class', 'classes')} in ${grades.map((g) => `Grade ${g}`).join(', ')}`
+                ? `${plural(yearClasses.length, 'class', 'classes')} • ${grades.map((g) => `Grade ${g}`).join(', ')}`
                 : year === thisYear
-                  ? 'No classes this school year yet — an admin needs to assign your sections.'
+                  ? 'No classes this year yet'
                   : `${plural(yearPast.length, 'class', 'classes')} you taught`}
             </ThemedText>
             <FilterRow>
@@ -217,12 +219,9 @@ export default function TeacherHome() {
               <Select compact label="Class" options={classPicker} value={classKey} onChange={pickClass} searchPlaceholder="Search subject or section" />
             </FilterRow>
             {readOnlyView && (
-              <ThemedText type="caption" themeColor="textSecondary">
-                {year !== thisYear ? `School year ${year}` : 'This class has ended'}: you can read its lessons and
-                activities, but not post or change them.
-              </ThemedText>
+              <Badge label="Past class • view only" />
             )}
-            {canAddSection && <Button small variant="secondary" label="+ Add section" onPress={() => router.push('/teacher/new-section')} />}
+            {canAddSection && <Button small variant="secondary" icon="plus" label="Add section" onPress={() => router.push('/teacher/new-section')} />}
           </Card>
         )}
       </Section>
@@ -232,7 +231,8 @@ export default function TeacherHome() {
           {/* No "+ New Lesson": lessons are made by recording a class with the pendant. */}
           <View style={styles.flex}>
             <Button
-              label="+ New Activity"
+              icon="plus"
+              label="New activity"
               onPress={() => router.push({ pathname: '/teacher/activity/[id]', params: { id: 'new', ...(presetClass && { classKey: presetClass }) } })}
             />
           </View>
@@ -253,19 +253,20 @@ export default function TeacherHome() {
       />
 
       {tab === 'students' ? (
-        <Section title="My Students" subtitle="Give each parent their own one-time code; see who is connected and remove anyone who shouldn't be.">
+        <View style={styles.list}>
           {hasClasses && (
             <View style={styles.actions}>
               <View style={styles.flex}>
                 <Button
-                  label="+ Add student"
+                  icon="plus"
+                  label="Add student"
                   onPress={() => router.push({ pathname: '/teacher/new-student', params: presetSection ? { sectionId: presetSection } : {} })}
                 />
               </View>
               <View style={styles.flex}>
                 <Button
                   variant="secondary"
-                  label="Excel import & codes"
+                  label="Excel & codes"
                   onPress={() => router.push({ pathname: '/teacher/student-files', params: presetSection ? { sectionId: presetSection } : {} })}
                 />
               </View>
@@ -273,15 +274,16 @@ export default function TeacherHome() {
           )}
           {readOnlyView ? (
             <EmptyState
-              title={year !== thisYear ? `School year ${year}` : 'Class ended'}
-              message="Students of classes you no longer teach are looked after by their current teachers and school admin."
+              icon="people"
+              title="Not your class anymore"
+              message="Their current teacher looks after these students."
             />
           ) : students.isLoading ? (
             <Loading />
           ) : students.error ? (
             <ErrorState error={students.error} onRetry={students.refetch} />
           ) : !shownStudents.length ? (
-            <EmptyState title={classKey ? 'No students in this class yet' : 'No students yet'} />
+            <EmptyState icon="people" title="No students yet" />
           ) : (
             shownStudents.map((st) => (
               <StudentCard
@@ -292,64 +294,67 @@ export default function TeacherHome() {
             ))
           )}
           {!readOnlyView && <Pager data={students.data} onChange={setPage} />}
-        </Section>
+        </View>
       ) : tab === 'lessons' ? (
-        <Section title="My Lessons">
+        <View style={styles.list}>
           {lessonsPage.isLoading ? (
             <Loading />
           ) : lessonsPage.error ? (
             <ErrorState error={lessonsPage.error} onRetry={lessonsPage.refetch} />
           ) : !shownLessons.length ? (
             <EmptyState
-              title={classKey ? 'No lessons for this class yet' : 'No lessons yet'}
-              message="Pick the class on your pendant and record it: the lesson and its summary appear here."
+              icon="mic"
+              title="No lessons yet"
+              message="Record a class with your pendant to add one."
             />
           ) : (
             shownLessons.map((l) => (
               <Card
                 key={l.id}
                 onPress={() => router.push({ pathname: '/teacher/lesson/[id]', params: { id: String(l.id) } })}
-                accessibilityLabel={`Open lesson ${l.title}`}>
-                <ThemedText type="caption" style={{ color: l.subject.color, fontWeight: 700 }}>
-                  {l.subject.name} • {l.section}
-                </ThemedText>
-                <ThemedText type="smallBold">{l.title}</ThemedText>
-                <ThemedText type="caption" themeColor="textSecondary">
-                  {formatLongDate(l.startsAt)} • {formatTime(l.startsAt)} • {l.durationMin} min
-                </ThemedText>
-                {lessonBadge(l)}
+                accessibilityLabel={`Open ${l.subject.name} lesson ${l.title}`}
+                style={styles.row}>
+                <SubjectIcon subject={l.subject} />
+                <View style={styles.flex}>
+                  <ThemedText type="smallBold">{l.title}</ThemedText>
+                  <ThemedText type="caption" themeColor="textSecondary">
+                    {l.section} • {formatMonthDay(l.startsAt)}, {formatTime(l.startsAt)}
+                  </ThemedText>
+                  {lessonBadge(l)}
+                </View>
               </Card>
             ))
           )}
           <Pager data={lessonsPage.data} onChange={setPage} />
-        </Section>
+        </View>
       ) : (
-        <Section title="My Activities">
+        <View style={styles.list}>
           {activities.isLoading ? (
             <Loading />
           ) : activities.error ? (
             <ErrorState error={activities.error} onRetry={activities.refetch} />
           ) : !shownActivities.length ? (
-            <EmptyState title={classKey ? 'No activities for this class yet' : 'No activities yet'} />
+            <EmptyState icon="activities" title="No activities yet" />
           ) : (
             shownActivities.map((a) => (
               <Card
                 key={a.id}
                 onPress={() => router.push({ pathname: '/teacher/activity/[id]', params: { id: String(a.id) } })}
-                accessibilityLabel={`Open activity ${a.title}`}>
-                <ThemedText type="caption" style={{ color: a.subject.color, fontWeight: 700 }}>
-                  {ACTIVITY_TYPE_LABEL[a.type]} • {a.subject.name} • {a.section}
-                </ThemedText>
-                <ThemedText type="smallBold">{a.title}</ThemedText>
-                <ThemedText type="caption" themeColor="textSecondary">
-                  Due {formatMonthDay(a.dueOn)}
-                </ThemedText>
-                {a.archived && <Badge label="Archived — hidden from parents" tone="warning" />}
+                accessibilityLabel={`Open ${a.subject.name} ${ACTIVITY_TYPE_LABEL[a.type]} ${a.title}`}
+                style={styles.row}>
+                <IconTile icon={ACTIVITY_ICON[a.type]} background={a.subject.color} />
+                <View style={styles.flex}>
+                  <ThemedText type="smallBold">{a.title}</ThemedText>
+                  <ThemedText type="caption" themeColor="textSecondary">
+                    {a.section} • Due {formatMonthDay(a.dueOn)}
+                  </ThemedText>
+                  {a.archived && <Badge label="Archived" tone="warning" />}
+                </View>
               </Card>
             ))
           )}
           <Pager data={activities.data} onChange={setPage} />
-        </Section>
+        </View>
       )}
     </Screen>
   );
@@ -378,8 +383,7 @@ function PendantKeyButton({ code }: { code: string }) {
         {shownKey}
       </ThemedText>
       <ThemedText type="caption">
-        Copy it into the pendant&apos;s settings now. It won&apos;t be shown again. If it&apos;s lost, make a new one and ask your
-        school admin to revoke this one.
+        Copy it into the pendant now. It won&apos;t be shown again.
       </ThemedText>
       <Button small variant="secondary" label="Done" onPress={() => setShownKey(undefined)} />
     </>
@@ -398,4 +402,6 @@ function PendantKeyButton({ code }: { code: string }) {
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: Spacing.half },
   actions: { flexDirection: 'row', gap: Spacing.two },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  list: { gap: Spacing.three },
 });

@@ -65,12 +65,12 @@ export function NewStudentForm({
       {created && (
         <Card tone="successSoft">
           <ThemedText type="smallBold">{created.student.fullName} added</ThemedText>
-          <ThemedText type="small">One-time code for a parent (works once, with the birth date):</ThemedText>
+          <ThemedText type="small">Code for one parent:</ThemedText>
           <ThemedText type="title" selectable>
             {created.code.code}
           </ThemedText>
           <ThemedText type="caption" themeColor="textSecondary">
-            Expires {formatMonthDay(created.code.expiresAt)}. Each parent needs their own code — make more on the student&apos;s page.
+            Works once. Expires {formatMonthDay(created.code.expiresAt)}.
           </ThemedText>
           <Button variant="secondary" label="Open student" onPress={() => openStudent(created.student.id)} />
         </Card>

@@ -1,7 +1,8 @@
 import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Icon, type IconName } from '@/components/ui/icon';
+import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type ButtonProps = {
@@ -11,15 +12,16 @@ type ButtonProps = {
   loading?: boolean;
   disabled?: boolean;
   small?: boolean;
+  icon?: IconName;
 };
 
-export function Button({ label, onPress, variant = 'primary', loading, disabled, small }: ButtonProps) {
+export function Button({ label, onPress, variant = 'primary', loading, disabled, small, icon }: ButtonProps) {
   const theme = useTheme();
-  const palette = {
-    primary: { bg: theme.primary, fg: theme.onPrimary },
-    secondary: { bg: theme.primarySoft, fg: theme.primary },
-    ghost: { bg: 'transparent', fg: theme.primary },
-    danger: { bg: theme.dangerSoft, fg: theme.danger },
+  const palette: { bg: string; fg: ThemeColor } = {
+    primary: { bg: theme.primary, fg: 'onPrimary' as const },
+    secondary: { bg: theme.primarySoft, fg: 'primary' as const },
+    ghost: { bg: 'transparent', fg: 'primary' as const },
+    danger: { bg: theme.dangerSoft, fg: 'danger' as const },
   }[variant];
   const inactive = disabled || loading;
 
@@ -33,14 +35,18 @@ export function Button({ label, onPress, variant = 'primary', loading, disabled,
         styles.button,
         small && styles.small,
         { backgroundColor: palette.bg },
-        (pressed || inactive) && styles.dim,
+        inactive && styles.dim,
+        pressed && styles.pressed,
       ]}>
       {loading ? (
-        <ActivityIndicator color={palette.fg} />
+        <ActivityIndicator color={theme[palette.fg]} />
       ) : (
-        <ThemedText type="smallBold" style={{ color: palette.fg }}>
-          {label}
-        </ThemedText>
+        <>
+          {icon && <Icon name={icon} size={20} color={palette.fg} />}
+          <ThemedText type="smallBold" themeColor={palette.fg} style={styles.label}>
+            {label}
+          </ThemedText>
+        </>
       )}
     </Pressable>
   );
@@ -48,12 +54,16 @@ export function Button({ label, onPress, variant = 'primary', loading, disabled,
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 48,
-    borderRadius: Radius.md,
+    minHeight: 50,
+    flexDirection: 'row',
+    gap: Spacing.two,
+    borderRadius: Radius.pill,
     paddingHorizontal: Spacing.four,
     alignItems: 'center',
     justifyContent: 'center',
   },
   small: { minHeight: 36, paddingHorizontal: Spacing.three },
-  dim: { opacity: 0.6 },
+  label: { flexShrink: 1, textAlign: 'center' },
+  dim: { opacity: 0.5 },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
 });

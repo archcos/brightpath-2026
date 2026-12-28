@@ -1,28 +1,42 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Card } from '@/components/ui/card';
-import { Spacing, type ThemeColor } from '@/constants/theme';
+import { IconTile, type IconName, type Tone } from '@/components/ui/icon';
+import { Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
-type StatTileProps = { icon: string; value: number; label: string; tone?: ThemeColor; onPress?: () => void };
+type StatTileProps = {
+  icon: IconName;
+  value: number;
+  label: string;
+  tone: Tone;
+  onPress: () => void;
+  /** Set when the tiles work as a filter: the current one is outlined. */
+  selected?: boolean;
+};
 
-/** A number with a label. With `onPress` it becomes a shortcut to the matching list. */
-export function StatTile({ icon, value, label, tone = 'backgroundElement', onPress }: StatTileProps) {
+/** A colorful number that opens or filters the matching list. */
+export function StatTile({ icon, value, label, tone, onPress, selected }: StatTileProps) {
+  const theme = useTheme();
   return (
-    <Card tone={tone} style={styles.tile} onPress={onPress} accessibilityLabel={`${value} ${label}`}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${value} ${label}`}
+      accessibilityState={{ selected }}
+      style={({ pressed }) => [
+        styles.tile,
+        { backgroundColor: theme[`${tone}Soft`], borderColor: selected ? theme[tone] : 'transparent' },
+        pressed && styles.pressed,
+      ]}>
       <View style={styles.top}>
-        <ThemedText style={styles.icon}>{icon}</ThemedText>
-        {onPress && (
-          <ThemedText themeColor="textSecondary" style={styles.chevron}>
-            ›
-          </ThemedText>
-        )}
+        <IconTile icon={icon} tone={tone} size={36} />
+        <ThemedText type="title">{value}</ThemedText>
       </View>
-      <ThemedText type="title">{value}</ThemedText>
-      <ThemedText type="caption" themeColor="textSecondary">
+      <ThemedText type="smallBold" numberOfLines={1}>
         {label}
       </ThemedText>
-    </Card>
+    </Pressable>
   );
 }
 
@@ -31,9 +45,8 @@ export function StatGrid({ children }: { children: React.ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  tile: { flexGrow: 1, flexBasis: '45%', minWidth: 140, gap: Spacing.one },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  icon: { fontSize: 20 },
-  chevron: { fontSize: 20, lineHeight: 22 },
+  grid: { flexDirection: 'row', gap: Spacing.two },
+  tile: { flex: 1, minWidth: 0, gap: Spacing.two, padding: Spacing.two + Spacing.one, borderRadius: Radius.lg, borderWidth: 2 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  pressed: { transform: [{ scale: 0.97 }] },
 });

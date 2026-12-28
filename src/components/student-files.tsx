@@ -110,17 +110,16 @@ export function StudentFiles({
       />
 
       <Card>
-        <ThemedText type="heading">Import students from Excel</ThemedText>
+        <ThemedText type="heading">Import from Excel</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          1. Download the template. 2. Fill one student per row: first name, middle name, last name, suffix, sex and
-          birth date (YYYY-MM-DD). The “How to fill” sheet has an example. 3. Choose the filled file.
+          Fill in the template, one student per row, then upload it.
         </ThemedText>
         <View style={styles.row}>
           <View style={styles.flex}>
-            <Button variant="secondary" label="Download template" onPress={downloadTemplate} loading={busy === 'template'} />
+            <Button variant="secondary" label="Template" onPress={downloadTemplate} loading={busy === 'template'} />
           </View>
           <View style={styles.flex}>
-            <Button label="Choose filled file" onPress={upload} loading={importStudents.isPending} disabled={!section} />
+            <Button label="Upload" onPress={upload} loading={importStudents.isPending} disabled={!section} />
           </View>
         </View>
       </Card>
@@ -154,7 +153,7 @@ export function StudentFiles({
             </View>
           ))}
           <ThemedText type="caption" themeColor="textSecondary">
-            Download the codes below to print slips for the parents.
+            Print their codes below.
           </ThemedText>
         </Card>
       )}
@@ -162,7 +161,7 @@ export function StudentFiles({
       <Card>
         <ThemedText type="heading">Codes for parents</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          A one-time code for every student, without birth dates. Give each family their own code; it works once.
+          One code per student. Each works once.
         </ThemedText>
         <View style={styles.row}>
           <View style={styles.flex}>

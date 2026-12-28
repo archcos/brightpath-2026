@@ -222,7 +222,7 @@ function ActivityForm({ id, initial, classes, pastClasses, progress, archived }:
       {archived && (
         <Card tone="warningSoft">
           <ThemedText type="smallBold">This activity is archived</ThemedText>
-          <ThemedText type="small">Parents can&apos;t see it. Restore it to make it visible again.</ThemedText>
+          <ThemedText type="small">Hidden from parents.</ThemedText>
         </Card>
       )}
 
@@ -230,7 +230,7 @@ function ActivityForm({ id, initial, classes, pastClasses, progress, archived }:
         <Card tone="primarySoft">
           <ThemedText type="smallBold">Class progress</ThemedText>
           <ThemedText type="small">
-            {progress.completed} of {progress.students} completed • {progress.inProgress} in progress
+            {progress.completed} of {progress.students} done • {progress.inProgress} in progress
           </ThemedText>
         </Card>
       )}
@@ -283,7 +283,7 @@ function ActivityForm({ id, initial, classes, pastClasses, progress, archived }:
         <TextField label="Topics (comma-separated)" wrap maxLines={3} editable={editing} value={form.topics} onChangeText={set('topics')} maxLength={900} />
         <ListRow
           title="Suggest review"
-          subtitle="Shows a “Review Suggested” badge to parents"
+          subtitle="Adds a badge parents can see"
           right={
             <Switch
               value={form.reviewSuggested}
@@ -313,10 +313,8 @@ function ActivityForm({ id, initial, classes, pastClasses, progress, archived }:
         </>
       ) : readOnly ? (
         <Card tone="infoSoft">
-          <ThemedText type="smallBold">Past class — read-only</ThemedText>
-          <ThemedText type="small">
-            You no longer teach this class, so this activity can&apos;t be changed. Ask your school admin if that&apos;s a mistake.
-          </ThemedText>
+          <ThemedText type="smallBold">Past class • view only</ThemedText>
+          <ThemedText type="small">You no longer teach this class.</ThemedText>
         </Card>
       ) : (
         <Button label="Edit activity" onPress={() => setEditing(true)} />

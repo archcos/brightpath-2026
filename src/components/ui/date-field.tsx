@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
 import { Popup } from '@/components/ui/popup';
 import { Segmented } from '@/components/ui/segmented';
@@ -28,10 +29,10 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
 
-/** "Fri, Oct 17, 2026" or "9:30 AM". */
+/** "Oct 17, 2026" or "9:30 AM". */
 export const formatFieldValue = (mode: DateFieldProps['mode'], value: string) =>
   mode === 'date'
-    ? parseDate(value).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+    ? parseDate(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     : formatTime(`2000-01-01 ${value}`);
 
 /**
@@ -62,10 +63,10 @@ export function DateField({ label, mode, value, onChange, placeholder, min, max,
           { backgroundColor: disabled ? 'transparent' : theme.backgroundElement, borderColor: theme.border },
           pressed && styles.pressed,
         ]}>
-        <ThemedText style={styles.flex} themeColor={value ? 'text' : 'textSecondary'} numberOfLines={1}>
+        <ThemedText style={styles.flex} themeColor={value ? 'text' : 'textSecondary'}>
           {shown}
         </ThemedText>
-        {!disabled && <ThemedText themeColor="textSecondary">{mode === 'date' ? '📅' : '🕘'}</ThemedText>}
+        {!disabled && <Icon name={mode === 'date' ? 'calendar' : 'clock'} color="primary" />}
       </Pressable>
 
       {/* Mounted only while open, so each opening starts from the current value. */}

@@ -1,38 +1,17 @@
-import { StyleSheet, View } from 'react-native';
-
-import { ThemedText } from '@/components/themed-text';
-import { Radius } from '@/constants/theme';
+import { IconTile, type IconName } from '@/components/ui/icon';
 import type { Subject } from '@/types/api';
 
-const EMOJI: Record<string, string> = {
-  Mathematics: '🔢',
-  Science: '🔬',
-  English: '📖',
-  Filipino: '🗣️',
-  'Araling Panlipunan': '🗺️',
-  MAPEH: '🎨',
-  GMRC: '💛',
+const ICON: Record<string, IconName> = {
+  Mathematics: 'function',
+  Science: 'science',
+  English: 'book',
+  Filipino: 'speech',
+  'Araling Panlipunan': 'map',
+  MAPEH: 'palette',
+  GMRC: 'heart',
 };
 
-export function SubjectIcon({ subject, size = 40 }: { subject: Subject; size?: number }) {
-  return (
-    <View
-      style={[styles.icon, { width: size, height: size, backgroundColor: `${subject.color}22` }]}
-      accessibilityElementsHidden
-      importantForAccessibility="no">
-      <ThemedText style={{ fontSize: size * 0.45, lineHeight: size * 0.6 }}>{EMOJI[subject.name] ?? '📚'}</ThemedText>
-    </View>
-  );
+/** The subject's color lives here, not in text: several subject colors are too light to read on white. */
+export function SubjectIcon({ subject, size }: { subject: Pick<Subject, 'name' | 'color'>; size?: number }) {
+  return <IconTile icon={ICON[subject.name] ?? 'lessons'} background={subject.color} size={size} />;
 }
-
-export function SubjectLabel({ subject }: { subject: Subject }) {
-  return (
-    <ThemedText type="caption" style={{ color: subject.color, fontWeight: 700 }}>
-      {subject.name}
-    </ThemedText>
-  );
-}
-
-const styles = StyleSheet.create({
-  icon: { borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-});

@@ -2,15 +2,16 @@ import { TabList, TabSlot, TabTrigger, Tabs, type TabListProps, type TabTriggerS
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { Icon, type IconName } from '@/components/ui/icon';
+import { CardShadow, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 const TABS = [
-  { name: 'index', href: '/', label: 'Home', icon: '🏠' },
-  { name: 'lessons', href: '/lessons', label: 'Lessons', icon: '📚' },
-  { name: 'activities', href: '/activities', label: 'Activities', icon: '✅' },
-  { name: 'calendar', href: '/calendar', label: 'Calendar', icon: '📅' },
-  { name: 'profile', href: '/profile', label: 'Profile', icon: '👤' },
+  { name: 'index', href: '/', label: 'Home', icon: 'home' },
+  { name: 'lessons', href: '/lessons', label: 'Lessons', icon: 'book' },
+  { name: 'activities', href: '/activities', label: 'Activities', icon: 'activities' },
+  { name: 'calendar', href: '/calendar', label: 'Calendar', icon: 'calendar' },
+  { name: 'profile', href: '/profile', label: 'Profile', icon: 'person' },
 ] as const;
 
 export default function AppTabs() {
@@ -33,7 +34,7 @@ export default function AppTabs() {
   );
 }
 
-function TabButton({ children, isFocused, icon, label, ...props }: TabTriggerSlotProps & { icon: string; label: string }) {
+function TabButton({ children, isFocused, icon, label, ...props }: TabTriggerSlotProps & { icon: IconName; label: string }) {
   const theme = useTheme();
   return (
     <Pressable
@@ -41,9 +42,7 @@ function TabButton({ children, isFocused, icon, label, ...props }: TabTriggerSlo
       accessibilityLabel={label}
       accessibilityState={{ selected: !!isFocused }}
       style={[styles.tab, isFocused && { backgroundColor: theme.primarySoft }]}>
-      <ThemedText style={styles.icon} aria-hidden>
-        {icon}
-      </ThemedText>
+      <Icon name={icon} color={isFocused ? 'primary' : 'textSecondary'} />
       <ThemedText type="caption" style={{ color: isFocused ? theme.primary : theme.textSecondary }}>
         {children}
       </ThemedText>
@@ -76,9 +75,9 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth / 1.5,
     borderRadius: Radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
+    boxShadow: CardShadow,
     padding: Spacing.one,
     justifyContent: 'space-between',
   },
   tab: { flex: 1, alignItems: 'center', paddingVertical: Spacing.two, borderRadius: Radius.md, gap: Spacing.half },
-  icon: { fontSize: 18, lineHeight: 22 },
 });

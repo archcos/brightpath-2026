@@ -94,7 +94,7 @@ export default function SuperNewUserScreen() {
         error={password && password.length < 8 ? 'At least 8 characters' : undefined}
       />
       <ThemedText type="caption" themeColor="textSecondary">
-        New school admins get all permissions; adjust them on the next screen.
+        School admins start with all permissions. You can change them next.
       </ThemedText>
       {error && (
         <ThemedText type="small" themeColor="danger">

@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { SubjectIcon } from '@/components/subject-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -10,7 +11,6 @@ import { Segmented } from '@/components/ui/segmented';
 import { EmptyState, ErrorState, Loading } from '@/components/ui/query-state';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
-import { useChild } from '@/context/child-context';
 import { useSaved, useToggleSaved } from '@/hooks/queries';
 import type { SavedType } from '@/services/brightpath';
 import type { SavedActivity, SavedLesson, SavedWord } from '@/types/api';
@@ -20,7 +20,6 @@ type Tab = 'lessons' | 'words' | 'activities';
 const TYPE: Record<Tab, SavedType> = { lessons: 'lesson', words: 'word', activities: 'activity' };
 
 export default function SavedScreen() {
-  const { child } = useChild();
   const [tab, setTab] = useState<Tab>('lessons');
   const [page, setPage] = useState(1);
   const { data, isLoading, error, refetch } = useSaved(TYPE[tab], page);
@@ -32,33 +31,29 @@ export default function SavedScreen() {
     : tab === 'lessons'
       ? (data.items as SavedLesson[]).map((l) => ({
           id: l.id,
-          color: l.subject.color,
-          kicker: l.subject.name,
+          subject: l.subject,
           title: l.title,
-          meta: formatMonthDay(l.startsAt),
+          meta: `${l.subject.name} • ${formatMonthDay(l.startsAt)}`,
           open: () => router.push({ pathname: '/lesson/[slug]', params: { slug: l.slug } }),
         }))
       : tab === 'words'
         ? (data.items as SavedWord[]).map((w) => ({
             id: w.id,
-            color: w.subject.color,
-            kicker: w.subject.name,
+            subject: w.subject,
             title: w.word,
-            meta: `From “${w.lesson.title}”`,
+            meta: w.lesson.title,
             open: () => router.push({ pathname: '/lesson/[slug]', params: { slug: w.lesson.slug } }),
           }))
         : (data.items as SavedActivity[]).map((a) => ({
             id: a.id,
-            color: a.subject.color,
-            kicker: `${ACTIVITY_TYPE_LABEL[a.type]} • ${a.subject.name}`,
+            subject: a.subject,
             title: a.title,
-            meta: `Due ${formatMonthDay(a.dueOn)}`,
+            meta: `${ACTIVITY_TYPE_LABEL[a.type]} • Due ${formatMonthDay(a.dueOn)}`,
             open: () => router.push({ pathname: '/activity/[slug]', params: { slug: a.slug } }),
           }));
 
   return (
     <Screen>
-      <ThemedText themeColor="textSecondary">{child?.firstName}&apos;s bookmarked items</ThemedText>
       <Segmented
         options={[
           { value: 'lessons', label: `Lessons ${data?.counts.lesson ?? ''}` },
@@ -76,22 +71,23 @@ export default function SavedScreen() {
       ) : error || !data ? (
         <ErrorState error={error} onRetry={refetch} />
       ) : items.length === 0 ? (
-        <EmptyState
-          title="Nothing saved yet"
-          message={`Saved ${tab} will appear here. Use the bookmark on a lesson or tap an important word.`}
-        />
+        <EmptyState icon="bookmarked" title="Nothing saved yet" />
       ) : (
         items.map((item) => (
-          <Card key={item.id} onPress={item.open} style={styles.row} accessibilityLabel={item.title}>
-            <View style={styles.flex}>
-              <ThemedText type="caption" style={{ color: item.color, fontWeight: 700 }}>
-                {item.kicker}
-              </ThemedText>
-              <ThemedText type="smallBold">{item.title}</ThemedText>
-              <ThemedText type="caption" themeColor="textSecondary">
-                {item.meta}
-              </ThemedText>
-            </View>
+          <Card key={item.id} style={styles.row}>
+            <Pressable
+              onPress={item.open}
+              accessibilityRole="button"
+              accessibilityLabel={item.title}
+              style={({ pressed }) => [styles.row, styles.flex, pressed && styles.pressed]}>
+              <SubjectIcon subject={item.subject} />
+              <View style={styles.text}>
+                <ThemedText type="smallBold">{item.title}</ThemedText>
+                <ThemedText type="caption" themeColor="textSecondary">
+                  {item.meta}
+                </ThemedText>
+              </View>
+            </Pressable>
             <Button
               small
               variant="ghost"
@@ -108,5 +104,7 @@ export default function SavedScreen() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  flex: { flex: 1, gap: Spacing.half },
+  flex: { flex: 1 },
+  text: { flex: 1, gap: Spacing.half },
+  pressed: { opacity: 0.6 },
 });

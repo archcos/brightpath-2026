@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { StaffHeader } from '@/components/staff-header';
 import { ThemedText } from '@/components/themed-text';
+import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -12,6 +13,7 @@ import { Pager } from '@/components/ui/pager';
 import { Segmented } from '@/components/ui/segmented';
 import { EmptyState, ErrorState, Loading } from '@/components/ui/query-state';
 import { Screen } from '@/components/ui/screen';
+import { SearchField } from '@/components/ui/search-field';
 import { FilterRow, Select } from '@/components/ui/select';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
@@ -21,7 +23,7 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import type { AuditTargetType, Role, School, User, UserStatus } from '@/types/api';
 import { confirmDestructive } from '@/utils/confirm';
 import { formatMonthDay, formatTime, plural } from '@/utils/format';
-import { ROLE_LABEL, STATUS_TONE } from '@/utils/roles';
+import { ROLE_LABEL, STATUS_LABEL, STATUS_TONE } from '@/utils/roles';
 
 type Tab = 'schools' | 'admins' | 'users' | 'audit';
 
@@ -39,13 +41,12 @@ const AUDIT_TYPES: { value: AuditTargetType | 'all'; label: string }[] = [
 export default function SuperHome() {
   const [tab, setTab] = useState<Tab>('admins');
   return (
-    <Screen tab>
-      <StaffHeader eyebrow="BrightPath Admin" subtitle="Schools, school admins and permissions." />
+    <Screen tab hero={<StaffHeader eyebrow="BrightPath admin" />}>
       <Segmented<Tab>
         options={[
           { value: 'admins', label: 'Admins' },
           { value: 'schools', label: 'Schools' },
-          { value: 'users', label: 'All users' },
+          { value: 'users', label: 'Users' },
           { value: 'audit', label: 'Audit' },
         ]}
         value={tab}
@@ -62,17 +63,16 @@ function UserRow({ user }: { user: User }) {
       style={styles.row}
       onPress={() => router.push({ pathname: '/super/user/[id]', params: { id: String(user.id) } })}
       accessibilityLabel={`${user.displayName}, ${ROLE_LABEL[user.role]}, ${user.status}`}>
-      <ThemedText style={styles.avatar}>{user.avatar}</ThemedText>
+      <Avatar emoji={user.avatar} />
       <View style={styles.flex}>
         <ThemedText type="smallBold">{user.displayName}</ThemedText>
         <ThemedText type="caption" themeColor="textSecondary">
-          @{user.username} • {user.email}
-          {user.school ? ` • ${user.school.name}` : ''} • joined {formatMonthDay(user.createdAt)}
+          {user.school?.name ?? `@${user.username}`}
         </ThemedText>
       </View>
       <View style={styles.badges}>
         <Badge label={ROLE_LABEL[user.role]} tone="primary" />
-        <Badge label={user.status} tone={STATUS_TONE[user.status]} />
+        <Badge label={STATUS_LABEL[user.status]} tone={STATUS_TONE[user.status]} />
       </View>
     </Card>
   );
@@ -84,7 +84,7 @@ function AdminsTab() {
   const { data, isLoading, error, refetch } = useSuperUsers({ role: 'admin', status: status === 'all' ? undefined : status, page });
   return (
     <View style={styles.gap}>
-      <Button label="+ New account" onPress={() => router.push('/super/new-user')} />
+      <Button icon="plus" label="New account" onPress={() => router.push('/super/new-user')} />
       <Select<UserStatus | 'all'>
         label="Show"
         options={[
@@ -104,7 +104,7 @@ function AdminsTab() {
       ) : error || !data ? (
         <ErrorState error={error} onRetry={refetch} />
       ) : data.users.length === 0 ? (
-        <EmptyState title={status === 'pending' ? 'No admin requests waiting' : 'No school admins'} />
+        <EmptyState icon="people" title={status === 'pending' ? 'No one is waiting' : 'No school admins'} />
       ) : (
         data.users.map((u) => <UserRow key={u.id} user={u} />)
       )}
@@ -164,23 +164,20 @@ function UsersTab() {
           }}
         />
       </FilterRow>
-      <TextField
-        label="Search"
+      <SearchField
         placeholder="Name, username or email"
         value={q}
         onChangeText={(v) => {
           setQ(v);
           setPage(1);
         }}
-        autoCapitalize="none"
-        maxLength={100}
       />
       {isLoading ? (
         <Loading />
       ) : error || !data ? (
         <ErrorState error={error} onRetry={refetch} />
       ) : data.users.length === 0 ? (
-        <EmptyState title="No users found" />
+        <EmptyState icon="people" title="No users found" />
       ) : (
         data.users.map((u) => <UserRow key={u.id} user={u} />)
       )}
@@ -231,13 +228,10 @@ function AuditTab() {
         />
         <Select<AuditTargetType | 'all'> compact label="Type" options={AUDIT_TYPES} value={type} onChange={filter(setType)} />
       </FilterRow>
-      <TextField
-        label="Search"
-        placeholder="Who, what they did, or what it was done to"
+      <SearchField
+        placeholder="Search changes"
         value={q}
         onChangeText={filter(setQ)}
-        autoCapitalize="none"
-        maxLength={100}
       />
       <FilterRow>
         <View style={styles.flex}>
@@ -264,7 +258,7 @@ function AuditTab() {
       ) : error || !data ? (
         <ErrorState error={error} onRetry={refetch} />
       ) : data.entries.length === 0 ? (
-        <EmptyState title="No changes found" message="Try another school, type or date." />
+        <EmptyState icon="search" title="No changes found" />
       ) : (
         data.entries.map((e) => (
           <Card key={e.id}>
@@ -272,11 +266,8 @@ function AuditTab() {
             {e.target?.label && <ThemedText type="small">{e.target.label}</ThemedText>}
             {e.details && <ThemedText type="caption">{e.details}</ThemedText>}
             <ThemedText type="caption" themeColor="textSecondary">
-              {e.actor.name} • {ROLE_LABEL[e.actor.role]}
-              {e.school ? ` • ${e.school.name}` : ''}
-            </ThemedText>
-            <ThemedText type="caption" themeColor="textSecondary">
-              {formatMonthDay(e.createdAt)}, {formatTime(e.createdAt)}
+              {e.actor.name} ({ROLE_LABEL[e.actor.role]}) • {formatMonthDay(e.createdAt)}, {formatTime(e.createdAt)}
+              {e.school ? `\n${e.school.name}` : ''}
             </ThemedText>
           </Card>
         ))
@@ -341,7 +332,7 @@ function SchoolsTab() {
                 </ThemedText>
               </View>
               <View style={styles.badges}>
-                <Badge label={s.status} tone={s.status === 'active' ? 'success' : 'neutral'} />
+                <Badge label={s.status === 'active' ? 'Active' : 'Inactive'} tone={s.status === 'active' ? 'success' : 'neutral'} />
                 {s.pendingAdmins > 0 && <Badge label={`${s.pendingAdmins} admin request${s.pendingAdmins === 1 ? '' : 's'}`} tone="warning" />}
               </View>
             </View>
@@ -383,6 +374,5 @@ const styles = StyleSheet.create({
   gap: { gap: Spacing.three },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   flex: { flex: 1, gap: Spacing.half },
-  avatar: { fontSize: 26, lineHeight: 34 },
   badges: { gap: Spacing.one, alignItems: 'flex-end' },
 });

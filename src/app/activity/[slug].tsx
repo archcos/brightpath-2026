@@ -1,17 +1,19 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { ACTIVITY_ICON } from '@/components/activity-card';
+import { SubjectIcon } from '@/components/subject-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Icon, IconTile } from '@/components/ui/icon';
 import { ErrorState, Loading } from '@/components/ui/query-state';
 import { Screen } from '@/components/ui/screen';
-import { Radius, Spacing } from '@/constants/theme';
+import { HeaderActionInset, Radius, Spacing } from '@/constants/theme';
 import { useActivity, useSetActivityStatus, useToggleSaved } from '@/hooks/queries';
 import { useTheme } from '@/hooks/use-theme';
 import type { ActivityStatus } from '@/types/api';
-import { ACTIVITY_TYPE_LABEL, STATUS_LABEL, activityBadge, formatLongDate, formatTime } from '@/utils/format';
+import { ACTIVITY_TYPE_LABEL, STATUS_LABEL, activityBadge, formatLongDate } from '@/utils/format';
 
 const STATUSES: ActivityStatus[] = ['not_started', 'in_progress', 'completed'];
 
@@ -34,39 +36,37 @@ export default function ActivityScreen() {
           headerRight: () => (
             <Pressable
               hitSlop={12}
+              style={{ marginRight: HeaderActionInset }}
               accessibilityRole="button"
               accessibilityLabel={activity.saved ? 'Remove from saved' : 'Save activity'}
               accessibilityState={{ busy: toggleSaved.isPending }}
               disabled={toggleSaved.isPending}
               onPress={() => toggleSaved.mutate({ type: 'activity', itemId: activity.id, saved: activity.saved })}>
-              <ThemedText style={styles.headerIcon}>{activity.saved ? '🔖' : '📑'}</ThemedText>
+              <Icon name={activity.saved ? 'bookmarked' : 'bookmark'} color="primary" />
             </Pressable>
           ),
         }}
       />
 
-      <View style={styles.gap}>
-        <ThemedText type="label" themeColor="textSecondary">
-          {ACTIVITY_TYPE_LABEL[activity.type]}
-        </ThemedText>
-        <ThemedText type="caption" style={{ color: activity.subject.color, fontWeight: 700 }}>
-          {activity.subject.name}
-        </ThemedText>
+      {/* A light tint of the subject color, so dark text stays readable on every subject. */}
+      <View style={[styles.hero, { backgroundColor: `${activity.subject.color}22` }]}>
+        <IconTile icon={ACTIVITY_ICON[activity.type]} background={activity.subject.color} size={56} />
         <ThemedText type="title">{activity.title}</ThemedText>
+        <ThemedText type="small">
+          {ACTIVITY_TYPE_LABEL[activity.type]} • {activity.subject.name}
+        </ThemedText>
         <Badge label={badge.label} tone={badge.tone} />
       </View>
 
       <Card>
         <View style={styles.facts}>
-          <Fact label={activity.isEvent ? 'Date' : 'Due Date'} value={formatLongDate(activity.dueOn)} />
+          <Fact label={activity.isEvent ? 'Date' : 'Due'} value={formatLongDate(activity.dueOn)} />
           <Fact label="Assigned" value={formatLongDate(activity.assignedOn)} />
           {activity.teacher && <Fact label="Teacher" value={activity.teacher} />}
-          <Fact label="Subject" value={activity.subject.name} />
         </View>
       </Card>
 
       <Card>
-        <ThemedText type="subtitle">What it is</ThemedText>
         <ThemedText>{activity.description}</ThemedText>
         {activity.instructions && (
           <>
@@ -87,23 +87,24 @@ export default function ActivityScreen() {
       </Card>
 
       {activity.lesson && (
-        <Card>
-          <ThemedText type="subtitle">Related Lesson</ThemedText>
-          <ThemedText type="smallBold">{activity.lesson.title}</ThemedText>
-          <ThemedText type="caption" themeColor="textSecondary">
-            {activity.subject.name} • {formatTime(activity.lesson.startsAt)}
-          </ThemedText>
-          <Button
-            variant="secondary"
-            label="Open Lesson Summary"
-            onPress={() => router.push({ pathname: '/lesson/[slug]', params: { slug: activity.lesson!.slug } })}
-          />
+        <Card
+          onPress={() => router.push({ pathname: '/lesson/[slug]', params: { slug: activity.lesson!.slug } })}
+          accessibilityLabel={`Open lesson: ${activity.lesson.title}`}
+          style={styles.row}>
+          <SubjectIcon subject={activity.subject} />
+          <View style={styles.flex}>
+            <ThemedText type="caption" themeColor="textSecondary">
+              From the lesson
+            </ThemedText>
+            <ThemedText type="smallBold">{activity.lesson.title}</ThemedText>
+          </View>
+          <Icon name="chevronRight" color="textSecondary" />
         </Card>
       )}
 
       {!activity.isEvent && (
         <Card>
-          <ThemedText type="subtitle">Status</ThemedText>
+          <ThemedText type="subtitle">How is it going?</ThemedText>
           <View style={styles.segment} accessibilityRole="radiogroup">
             {STATUSES.map((s) => {
               const active = activity.status === s;
@@ -132,11 +133,6 @@ export default function ActivityScreen() {
           )}
         </Card>
       )}
-
-      <ThemedText type="caption" themeColor="textSecondary">
-        Parents can view assignments and activities, but only the teacher can change the original instructions or due
-        dates.
-      </ThemedText>
     </Screen>
   );
 }
@@ -153,7 +149,9 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  gap: { gap: Spacing.two },
+  hero: { gap: Spacing.two, padding: Spacing.four, borderRadius: Radius.lg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  flex: { flex: 1 },
   facts: { flexDirection: 'row', flexWrap: 'wrap', rowGap: Spacing.three },
   fact: { width: '50%', gap: Spacing.half, paddingRight: Spacing.two },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
@@ -162,9 +160,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     alignItems: 'center',
     borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: Radius.md,
+    borderRadius: Radius.pill,
     paddingVertical: Spacing.two + 2,
     paddingHorizontal: Spacing.two,
   },
-  headerIcon: { fontSize: 22, lineHeight: 28 },
 });

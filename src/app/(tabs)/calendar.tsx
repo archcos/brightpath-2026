@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { SubjectIcon } from '@/components/subject-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
@@ -9,7 +10,6 @@ import { Segmented } from '@/components/ui/segmented';
 import { EmptyState, ErrorState, Loading } from '@/components/ui/query-state';
 import { Screen } from '@/components/ui/screen';
 import { Radius, Spacing } from '@/constants/theme';
-import { useChild } from '@/context/child-context';
 import { useCalendar } from '@/hooks/queries';
 import { useTheme } from '@/hooks/use-theme';
 import type { CalendarEntry } from '@/types/api';
@@ -28,7 +28,6 @@ const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 export default function CalendarScreen() {
   const theme = useTheme();
-  const { child } = useChild();
   const [mode, setMode] = useState<CalendarMode>('month');
   const [selected, setSelected] = useState(() => toISODate(new Date()));
   const month = selected.slice(0, 7);
@@ -94,11 +93,15 @@ export default function CalendarScreen() {
       : monthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
   return (
-    <Screen tab refreshing={isRefetching} onRefresh={refetch}>
-      <View style={styles.gap}>
-        <ThemedText type="title">Calendar</ThemedText>
-        <ThemedText themeColor="textSecondary">Lessons, due dates and school events for {child?.firstName}.</ThemedText>
-      </View>
+    <Screen
+      tab
+      refreshing={isRefetching}
+      onRefresh={refetch}
+      hero={
+        <ThemedText type="title" themeColor="onHero">
+          Calendar
+        </ThemedText>
+      }>
 
       <Segmented
         options={[
@@ -127,7 +130,7 @@ export default function CalendarScreen() {
           </ThemedText>
           {selected !== today && (
             <Pressable onPress={() => setSelected(today)} accessibilityRole="button" hitSlop={8}>
-              <ThemedText type="link">Jump to today</ThemedText>
+              <ThemedText type="link">Today</ThemedText>
             </Pressable>
           )}
         </View>
@@ -185,14 +188,11 @@ export default function CalendarScreen() {
             </View>
           </Card>
           <DayEntries date={selected} entries={byDate.get(selected) ?? []} />
-          <ThemedText type="caption" themeColor="textSecondary">
-            {data.length} {data.length === 1 ? 'entry' : 'entries'} this month
-          </ThemedText>
         </>
       ) : mode === 'week' ? (
         weekDays.map((d) => <DayEntries key={d} date={d} entries={byDate.get(d) ?? []} compact />)
       ) : [...byDate.keys()].length === 0 ? (
-        <EmptyState title="Nothing scheduled this month" />
+        <EmptyState icon="calendar" title="Nothing this month" />
       ) : (
         [...byDate.keys()].sort().map((d) => <DayEntries key={d} date={d} entries={byDate.get(d)!} />)
       )}
@@ -207,7 +207,7 @@ function DayEntries({ date, entries, compact }: { date: string; entries: Calenda
         {formatLongDate(date)}
       </ThemedText>
       {entries.length === 0 ? (
-        !compact && <EmptyState title="Nothing scheduled" />
+        !compact && <EmptyState icon="calendar" title="Nothing scheduled" />
       ) : (
         entries.map((e) => <EntryCard key={`${e.kind}-${e.slug}`} entry={e} />)
       )}
@@ -225,13 +225,13 @@ function EntryCard({ entry }: { entry: CalendarEntry }) {
   const badge = entry.kind === 'activity' ? activityBadge(entry.state, 'not_started') : null;
 
   return (
-    <Card onPress={open} style={styles.entry} accessibilityLabel={`${label}: ${entry.title}`}>
-      <View style={[styles.bar, { backgroundColor: entry.subject.color }]} />
+    <Card onPress={open} style={styles.entry} accessibilityLabel={`${entry.subject.name} ${label}: ${entry.title}`}>
+      <SubjectIcon subject={entry.subject} />
       <View style={styles.flex}>
-        <ThemedText type="label" style={{ color: entry.subject.color }}>
-          {label} • {entry.subject.name}
-        </ThemedText>
         <ThemedText type="smallBold">{entry.title}</ThemedText>
+        <ThemedText type="caption" themeColor="textSecondary">
+          {label}
+        </ThemedText>
         {badge && <Badge label={badge.label} tone={badge.tone} />}
       </View>
     </Card>
@@ -259,11 +259,10 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: Radius.md,
+    borderRadius: Radius.pill,
     gap: 2,
   },
   dots: { flexDirection: 'row', gap: 2, height: 5 },
   dot: { width: 5, height: 5, borderRadius: 3 },
-  entry: { flexDirection: 'row', gap: Spacing.three },
-  bar: { width: 4, borderRadius: 2 },
+  entry: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
 });

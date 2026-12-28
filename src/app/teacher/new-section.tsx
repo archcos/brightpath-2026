@@ -40,7 +40,7 @@ export default function NewSectionScreen() {
       <Screen>
         <Card tone="infoSoft">
           <ThemedText type="smallBold">Adding sections is turned off</ThemedText>
-          <ThemedText type="small">Your school admin adds sections and assigns your classes. Ask them to add you, or to let teachers add their own sections.</ThemedText>
+          <ThemedText type="small">Ask your school admin to add your section.</ThemedText>
         </Card>
       </Screen>
     );
@@ -70,9 +70,6 @@ export default function NewSectionScreen() {
 
   return (
     <Screen>
-      <ThemedText type="small" themeColor="textSecondary">
-        Name the section the way your school does, e.g. Grade 4 - Faith.
-      </ThemedText>
       <View style={styles.row}>
         <View style={styles.grade}>
           <Select label="Grade" placeholder="Choose" options={GRADES} value={grade} onChange={setGrade} searchable={false} />
@@ -88,7 +85,7 @@ export default function NewSectionScreen() {
         onChange={setYear}
         searchable={false}
       />
-      <ThemedText type="smallBold">Subjects you teach in this section</ThemedText>
+      <ThemedText type="smallBold">Subjects you teach here</ThemedText>
       <View style={styles.chips}>
         {subjects.map((s) => {
           const on = subjectIds.includes(s.id);

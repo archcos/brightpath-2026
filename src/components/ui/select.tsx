@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Popup } from '@/components/ui/popup';
+import { SearchField } from '@/components/ui/search-field';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -95,16 +96,7 @@ export function Select<T extends string>({
         </View>
         {searchable && (
           <>
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder={`🔍  ${searchPlaceholder}`}
-              placeholderTextColor={theme.textSecondary}
-              autoFocus
-              autoCorrect={false}
-              accessibilityLabel={searchPlaceholder}
-              style={[styles.search, { color: theme.text, backgroundColor: theme.backgroundElement, borderColor: theme.border }]}
-            />
+            <SearchField value={query} onChangeText={setQuery} placeholder={searchPlaceholder} autoFocus />
             <ThemedText type="caption" themeColor="textSecondary">
               {filtered.length} of {options.length}
             </ThemedText>
@@ -189,7 +181,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center' },
   // Long, searchable lists get a fixed height so the card doesn't jump while filtering.
   tall: { height: '80%' },
-  search: { minHeight: 44, borderWidth: 1, borderRadius: Radius.md, paddingHorizontal: Spacing.three, fontSize: 16 },
   list: { flexGrow: 0 },
   option: {
     flexDirection: 'row',

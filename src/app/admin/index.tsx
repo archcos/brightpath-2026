@@ -7,6 +7,7 @@ import { PendantStatus } from '@/components/pendant-status';
 import { StaffHeader } from '@/components/staff-header';
 import { StudentCard } from '@/components/student-card';
 import { ThemedText } from '@/components/themed-text';
+import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -15,6 +16,7 @@ import { Pager } from '@/components/ui/pager';
 import { Segmented } from '@/components/ui/segmented';
 import { EmptyState, ErrorState, Loading } from '@/components/ui/query-state';
 import { Screen } from '@/components/ui/screen';
+import { SearchField } from '@/components/ui/search-field';
 import { FilterRow, Select } from '@/components/ui/select';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
@@ -40,8 +42,8 @@ import {
 } from '@/hooks/admin-queries';
 import type { AdminStudent, Pendant, Permissions } from '@/types/api';
 import { confirmDestructive } from '@/utils/confirm';
-import { formatMonthDay, plural, sectionName } from '@/utils/format';
-import { currentSchoolYear, ROLE_LABEL, STATUS_TONE } from '@/utils/roles';
+import { plural, sectionName } from '@/utils/format';
+import { currentSchoolYear, ROLE_LABEL, STATUS_LABEL, STATUS_TONE } from '@/utils/roles';
 
 type Tab = 'users' | 'students' | 'sections' | 'pendants';
 type UserFilter = 'pending' | 'all' | 'teacher' | 'parent' | 'admin';
@@ -59,11 +61,7 @@ export default function AdminHome() {
   const [tab, setTab] = useState<Tab>('users');
 
   return (
-    <Screen tab>
-      <StaffHeader
-        eyebrow={(managedSchool ?? user?.school)?.name ?? 'School Admin'}
-        subtitle="Manage your school's accounts, students, sections and recording pendants."
-      />
+    <Screen tab hero={<StaffHeader eyebrow={(managedSchool ?? user?.school)?.name ?? 'School admin'} />}>
       {user?.role === 'super_admin' && (
         <Button
           small
@@ -98,7 +96,7 @@ export default function AdminHome() {
 function ReadOnlyNote({ what }: { what: string }) {
   return (
     <ThemedText type="caption" themeColor="textSecondary">
-      You can view {what}, but a super admin hasn&apos;t given you permission to change them.
+      View only: you don&apos;t have permission to change {what}.
     </ThemedText>
   );
 }
@@ -118,7 +116,7 @@ function UsersTab({ perms }: { perms: Permissions }) {
 
   return (
     <View style={styles.gap}>
-      {canCreate && <Button label="+ New teacher or parent" onPress={() => router.push('/admin/new-user')} />}
+      {canCreate && <Button icon="plus" label="New teacher or parent" onPress={() => router.push('/admin/new-user')} />}
       <Select<UserFilter>
         label="Show"
         options={[
@@ -134,23 +132,20 @@ function UsersTab({ perms }: { perms: Permissions }) {
           setPage(1);
         }}
       />
-      <TextField
-        label="Search"
+      <SearchField
         placeholder="Name, username or email"
         value={q}
         onChangeText={(v) => {
           setQ(v);
           setPage(1);
         }}
-        autoCapitalize="none"
-        maxLength={100}
       />
       {isLoading ? (
         <Loading />
       ) : error || !data ? (
         <ErrorState error={error} onRetry={refetch} />
       ) : data.users.length === 0 ? (
-        <EmptyState title={filter === 'pending' ? 'No accounts waiting for approval' : 'No users found'} />
+        <EmptyState icon="people" title={filter === 'pending' ? 'No one is waiting' : 'No users found'} />
       ) : (
         data.users.map((u) => (
           <Card
@@ -158,23 +153,23 @@ function UsersTab({ perms }: { perms: Permissions }) {
             style={styles.row}
             onPress={() => router.push({ pathname: '/admin/user/[id]', params: { id: String(u.id) } })}
             accessibilityLabel={`${u.displayName}, ${ROLE_LABEL[u.role]}, ${u.status}`}>
-            <ThemedText style={styles.avatar}>{u.avatar}</ThemedText>
+            <Avatar emoji={u.avatar} />
             <View style={styles.flex}>
               <ThemedText type="smallBold">{u.displayName}</ThemedText>
               <ThemedText type="caption" themeColor="textSecondary">
-                @{u.username} • {u.email} • joined {formatMonthDay(u.createdAt)}
+                @{u.username}
               </ThemedText>
             </View>
             <View style={styles.badges}>
               <Badge label={ROLE_LABEL[u.role]} tone="primary" />
-              <Badge label={u.status} tone={STATUS_TONE[u.status]} />
+              <Badge label={STATUS_LABEL[u.status]} tone={STATUS_TONE[u.status]} />
             </View>
           </Card>
         ))
       )}
       <Pager data={data} onChange={setPage} />
       <ThemedText type="caption" themeColor="textSecondary">
-        Parents appear here once they connect a child at your school. Admin accounts are managed by super admins.
+        Parents appear after they connect a child.
       </ThemedText>
     </View>
   );
@@ -208,13 +203,14 @@ function StudentsTab({ perms }: { perms: Permissions }) {
       {perms.manage_students ? (
         <>
           <Button
-            label="+ New student"
+            icon="plus"
+            label="New student"
             // Start on the section being viewed; the form still lets the admin pick another.
             onPress={() => router.push({ pathname: '/admin/new-student', params: sectionId === 'all' ? {} : { sectionId } })}
           />
           <Button
             variant="secondary"
-            label="Excel import & parent codes"
+            label="Excel import & codes"
             onPress={() => router.push({ pathname: '/admin/student-files', params: sectionId === 'all' ? {} : { sectionId } })}
           />
         </>
@@ -252,15 +248,13 @@ function StudentsTab({ perms }: { perms: Permissions }) {
           }}
         />
       </FilterRow>
-      <TextField
-        label="Search"
+      <SearchField
         placeholder="Student name or ID"
         value={q}
         onChangeText={(v) => {
           setQ(v);
           setPage(1);
         }}
-        maxLength={100}
       />
       {update.error && (
         <ThemedText type="caption" themeColor="danger">
@@ -272,7 +266,7 @@ function StudentsTab({ perms }: { perms: Permissions }) {
       ) : error || !data ? (
         <ErrorState error={error} onRetry={refetch} />
       ) : data.students.length === 0 ? (
-        <EmptyState title={search ? 'No students found' : status === 'active' ? 'No active students' : 'No inactive students'} />
+        <EmptyState icon="people" title={search ? 'No students found' : status === 'active' ? 'No active students' : 'No inactive students'} />
       ) : (
         data.students.map((s) => (
           <StudentCard key={s.id} student={s} onPress={() => router.push({ pathname: '/admin/student/[id]', params: { id: String(s.id) } })}>
@@ -289,9 +283,6 @@ function StudentsTab({ perms }: { perms: Permissions }) {
         ))
       )}
       <Pager data={data} onChange={setPage} />
-      <ThemedText type="caption" themeColor="textSecondary">
-        Open a student to give a parent a one-time code. Each code connects one parent, once, with the birth date.
-      </ThemedText>
     </View>
   );
 }
@@ -334,8 +325,8 @@ function SectionsTab({ perms }: { perms: Permissions }) {
       {!perms.manage_sections && <ReadOnlyNote what="sections" />}
       <Card>
         <ListRow
-          title="Teachers can add their own sections"
-          subtitle="e.g. Grade 4 - Faith, with the subjects they teach there. They become its adviser. Off: only admins add sections."
+          icon="people"
+          title="Teachers can add sections"
           right={
             <Switch
               value={!!settings.data?.teachersAddSections}
@@ -363,8 +354,9 @@ function SectionsTab({ perms }: { perms: Permissions }) {
         <ErrorState error={error} onRetry={refetch} />
       ) : years.length === 0 ? (
         <EmptyState
+          icon="school"
           title="No sections yet"
-          message={perms.manage_sections ? 'Add your first section below.' : 'A school admin with permission can add sections.'}
+          message={perms.manage_sections ? 'Add your first one below.' : undefined}
         />
       ) : (
         years.map((year) => (
@@ -380,7 +372,7 @@ function SectionsTab({ perms }: { perms: Permissions }) {
                     <View style={styles.flex}>
                       <ThemedText type="smallBold">{label}</ThemedText>
                       <ThemedText type="caption" themeColor="textSecondary">
-                        Adviser: {s.adviser ?? '—'} • {plural(s.students, 'active student')}
+                        {s.adviser ?? 'No adviser'} • {plural(s.students, 'student')}
                       </ThemedText>
                     </View>
                     <View style={styles.badges}>
@@ -505,15 +497,12 @@ function PendantsTab({ perms }: { perms: Permissions }) {
 
   return (
     <View style={styles.gap}>
-      <ThemedText type="small" themeColor="textSecondary">
-        Each teacher wears one pendant to record their lessons. Upload keys stay with the pendant, and recordings go to
-        whoever wears it, so revoke keys for devices the new wearer won&apos;t use. Parents never see pendants.
-      </ThemedText>
       {!canManage && <ReadOnlyNote what="pendants" />}
       <Card>
         <ListRow
-          title="Teachers can make their own pendant keys"
-          subtitle="A teacher can set up the pendant they wear without asking you. You still see and can revoke every key. Off: only admins make keys."
+          icon="key"
+          title="Teachers can make pendant keys"
+          subtitle="You can revoke any key."
           right={
             <Switch
               value={!!settings.data?.teachersAddKeys}
@@ -542,8 +531,7 @@ function PendantsTab({ perms }: { perms: Permissions }) {
             {shownKey.key}
           </ThemedText>
           <ThemedText type="caption">
-            Copy it into the pendant&apos;s settings now. It won&apos;t be shown again, and it locks to the first device that
-            uploads with it. If it&apos;s lost, make a new key and revoke this one.
+            Copy it into the pendant now. It won&apos;t be shown again.
           </ThemedText>
           <Button small variant="secondary" label="Done" onPress={() => setShownKey(undefined)} />
         </Card>
@@ -553,7 +541,7 @@ function PendantsTab({ perms }: { perms: Permissions }) {
       ) : error || !data ? (
         <ErrorState error={error} onRetry={refetch} />
       ) : data.length === 0 ? (
-        <EmptyState title="No pendants yet" message={canManage ? 'Register your first pendant below.' : undefined} />
+        <EmptyState icon="mic" title="No pendants yet" message={canManage ? 'Register your first one below.' : undefined} />
       ) : (
         <>
           <ThemedText type="caption" themeColor="textSecondary">
@@ -562,10 +550,13 @@ function PendantsTab({ perms }: { perms: Permissions }) {
           {data.map((p) => (
             <Card key={p.id}>
               <PendantStatus pendant={p} />
-              <View style={styles.row}>
-                <ThemedText type="small" style={styles.flex}>
-                  {p.teacher ? `Worn by ${p.teacher.name}` : 'Available — not assigned to anyone'}
+              <View>
+                <ThemedText type="smallBold">{p.teacher ? p.teacher.name : 'Available'}</ThemedText>
+                <ThemedText type="caption" themeColor="textSecondary">
+                  {p.connection} • {p.firmware}
                 </ThemedText>
+              </View>
+              <View style={styles.actions}>
                 {p.teacher?.userId && (
                   <Button
                     small
@@ -626,7 +617,7 @@ function PendantsTab({ perms }: { perms: Permissions }) {
           <ThemedText type="subtitle">Register a pendant</ThemedText>
           <TextField
             label="Pendant code"
-            placeholder="e.g. TP-004 (printed on the device)"
+            placeholder="Printed on the device, e.g. TP-004"
             value={code}
             onChangeText={setCode}
             autoCapitalize="characters"
@@ -649,7 +640,7 @@ const styles = StyleSheet.create({
   gap: { gap: Spacing.three },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   flex: { flex: 1, gap: Spacing.half },
-  avatar: { fontSize: 26, lineHeight: 34 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two },
   badges: { gap: Spacing.one, alignItems: 'flex-end' },
   formRow: { flexDirection: 'row', gap: Spacing.two },
   gradeField: { width: 90 },

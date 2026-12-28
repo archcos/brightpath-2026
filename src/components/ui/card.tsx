@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 
-import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
+import { CardShadow, Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type CardProps = ViewProps & {
@@ -36,8 +36,9 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: Radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
+    boxShadow: CardShadow,
     padding: Spacing.three,
     gap: Spacing.two,
   },
-  pressed: { opacity: 0.75 },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
 });

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -7,12 +8,18 @@ import type { Paged } from '@/types/api';
 
 /**
  * Previous / "Page 2 of 5" / Next under a paged list (10 rows a page from the server).
- * Hidden when everything fits on one page.
+ * Hidden when everything fits on one page. If the page being viewed no longer exists (its last row was
+ * removed), it goes to the last page that does.
  */
 export function Pager({ data, onChange }: { data: Paged | undefined; onChange: (page: number) => void }) {
-  if (!data || data.total <= data.pageSize) return null;
-  const pages = Math.ceil(data.total / data.pageSize);
-  const { page } = data;
+  const page = data?.page ?? 1;
+  const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
+  useEffect(() => {
+    if (page > pages) onChange(pages);
+    // Only when the page or page count changes; onChange is a new function on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, pages]);
+  if (!data || pages === 1) return null;
   return (
     <View style={styles.row}>
       <View style={styles.side}>

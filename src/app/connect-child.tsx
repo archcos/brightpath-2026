@@ -2,11 +2,13 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { ThemedText } from '@/components/themed-text';
+import { IconTile } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { DateField } from '@/components/ui/date-field';
 import { TextField } from '@/components/ui/text-field';
+import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/context/auth-context';
 import { useChild } from '@/context/child-context';
 import { errorMessage } from '@/services/api';
@@ -43,11 +45,10 @@ export default function ConnectChildScreen() {
 
   return (
     <Screen>
-      <Card tone="primarySoft">
-        <ThemedText type="smallBold">🔐 Where do I find these?</ThemedText>
-        <ThemedText type="small">
-          Your child&apos;s teacher or school gives you a one-time code (like ABCD-2345). Enter it with your child&apos;s
-          birth date. Each code works for one parent, once — if another family member needs access, ask for their own code.
+      <Card tone="primarySoft" style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
+        <IconTile icon="key" />
+        <ThemedText type="small" style={{ flex: 1 }}>
+          Ask the teacher or school for a code. Each parent needs their own.
         </ThemedText>
       </Card>
       <TextField

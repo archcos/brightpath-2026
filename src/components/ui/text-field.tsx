@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { Icon } from '@/components/ui/icon';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -79,7 +80,7 @@ export function TextField({ label, error, secureTextEntry, wrap, minLines, maxLi
             accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
             hitSlop={8}
             style={styles.eye}>
-            <ThemedText style={styles.eyeIcon}>{hidden ? '👁️' : '🙈'}</ThemedText>
+            <Icon name={hidden ? 'show' : 'hide'} color="textSecondary" />
           </Pressable>
         )}
       </View>
@@ -100,5 +101,4 @@ const styles = StyleSheet.create({
   input: { flex: 1, minWidth: 0, minHeight: 48, paddingHorizontal: Spacing.three, fontSize: 16 },
   multiline: { paddingTop: PAD, paddingBottom: PAD, lineHeight: LINE, textAlignVertical: 'top' },
   eye: { paddingHorizontal: Spacing.three, minHeight: 48, justifyContent: 'center' },
-  eyeIcon: { fontSize: 18, lineHeight: 22 },
 });

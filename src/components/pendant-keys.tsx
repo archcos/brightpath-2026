@@ -43,7 +43,7 @@ export function PendantKeys({ pendantId, pendantCode, canManage }: { pendantId: 
   if (!data?.length) {
     return (
       <ThemedText type="caption" themeColor="textSecondary">
-        No upload keys yet. Make one with “New key”.
+        No upload keys yet.
       </ThemedText>
     );
   }

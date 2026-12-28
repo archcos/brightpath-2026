@@ -10,6 +10,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ConfirmHost } from '@/components/ui/confirm-host';
+import { IconTile } from '@/components/ui/icon';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { AuthProvider, useAuth } from '@/context/auth-context';
@@ -121,10 +122,10 @@ function RootNavigator() {
           <Stack.Screen name="lesson/[slug]" options={{ title: '' }} />
           <Stack.Screen name="activity/[slug]" options={{ title: '' }} />
           <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
-          <Stack.Screen name="notification-settings" options={{ title: 'Notification Settings' }} />
-          <Stack.Screen name="weekly" options={{ title: 'Weekly Summary' }} />
+          <Stack.Screen name="notification-settings" options={{ title: 'Notifications' }} />
+          <Stack.Screen name="weekly" options={{ title: 'Weekly summary' }} />
           <Stack.Screen name="saved" options={{ title: 'Saved' }} />
-          <Stack.Screen name="connect-child" options={{ title: 'Connect a Child', presentation: 'modal' }} />
+          <Stack.Screen name="connect-child" options={{ title: 'Connect a child', presentation: 'modal' }} />
           <Stack.Screen name="student" options={{ headerShown: false, gestureEnabled: false }} />
         </Stack.Protected>
 
@@ -190,12 +191,12 @@ function ConnectionErrorScreen({ message }: { message: string }) {
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       <Screen tab>
         <View style={styles.hero}>
-          <ThemedText style={styles.icon}>📡</ThemedText>
+          <IconTile icon="offline" size={88} />
           <ThemedText type="title" style={styles.center}>
             Can&apos;t connect right now
           </ThemedText>
           <ThemedText themeColor="textSecondary" style={styles.center}>
-            {message} You&apos;re still signed in — we&apos;ll pick up where you left off once you&apos;re back online.
+            {message} You&apos;re still signed in.
           </ThemedText>
         </View>
         <Button label="Try again" onPress={tryAgain} loading={retrying} />
@@ -216,6 +217,5 @@ function ConnectionErrorScreen({ message }: { message: string }) {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   hero: { alignItems: 'center', gap: Spacing.two, marginTop: Spacing.six },
-  icon: { fontSize: 56, lineHeight: 68 },
   center: { textAlign: 'center' },
 });

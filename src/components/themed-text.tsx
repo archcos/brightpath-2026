@@ -33,7 +33,7 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
 
 const styles = StyleSheet.create({
   default: { fontSize: 16, lineHeight: 24, fontWeight: 400 },
-  title: { fontSize: 28, lineHeight: 34, fontWeight: 700 },
+  title: { fontSize: 28, lineHeight: 34, fontWeight: 800 },
   heading: { fontSize: 20, lineHeight: 26, fontWeight: 700 },
   subtitle: { fontSize: 17, lineHeight: 24, fontWeight: 600 },
   small: { fontSize: 14, lineHeight: 20, fontWeight: 400 },

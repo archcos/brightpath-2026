@@ -2,22 +2,24 @@ import { router, type Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { SEX_LABEL } from '@/components/sex-field';
+import { SubjectIcon } from '@/components/subject-icon';
 import { ThemedText } from '@/components/themed-text';
+import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import type { IconName, Tone } from '@/components/ui/icon';
 import { ListRow } from '@/components/ui/list-row';
 import { Screen } from '@/components/ui/screen';
-import { Radius, Spacing } from '@/constants/theme';
+import { Section } from '@/components/ui/section';
+import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/context/auth-context';
 import { useChild } from '@/context/child-context';
 import { useChildProfile } from '@/hooks/queries';
-import { useTheme } from '@/hooks/use-theme';
 import { confirmDestructive } from '@/utils/confirm';
 import { sectionName } from '@/utils/format';
 
 export default function ProfileScreen() {
-  const theme = useTheme();
   const { user: parent, children, signOut } = useAuth();
   const { child, selectChild } = useChild();
   const { data: profile } = useChildProfile();
@@ -26,35 +28,34 @@ export default function ProfileScreen() {
     if (await confirmDestructive('Sign out?', 'You will need your password to sign back in.', 'Sign out')) await signOut();
   };
 
-  const menu: { icon: string; title: string; subtitle?: string; href: Href }[] = [
-    { icon: '📊', title: 'Weekly Summary', subtitle: `${child?.firstName ?? 'Your child'}'s week`, href: '/weekly' },
-    { icon: '🔔', title: 'Notifications', subtitle: 'Parent updates & alerts', href: '/notification-settings' },
-    { icon: '🧒', title: 'Student Mode', subtitle: 'Hand the phone to your child', href: '/student' },
-    { icon: '🔖', title: 'Saved lessons & words', href: '/saved' },
-    { icon: '⚙️', title: 'Settings', href: '/settings' },
+  const menu: { icon: IconName; tone: Tone; title: string; subtitle?: string; href: Href }[] = [
+    { icon: 'chart', tone: 'primary', title: 'Weekly summary', href: '/weekly' },
+    { icon: 'bookmarked', tone: 'warning', title: 'Saved', href: '/saved' },
+    { icon: 'child', tone: 'success', title: 'Student mode', subtitle: 'Hand the phone to your child', href: '/student' },
+    { icon: 'bell', tone: 'danger', title: 'Notifications', href: '/notification-settings' },
+    { icon: 'gear', tone: 'info', title: 'Settings', href: '/settings' },
   ];
 
   return (
-    <Screen tab>
-      <View style={styles.parent}>
-        <View style={[styles.avatarCircle, { backgroundColor: theme.primarySoft }]}>
-          <ThemedText style={styles.avatar}>{parent?.avatar}</ThemedText>
+    <Screen
+      tab
+      hero={
+        <View style={styles.parent}>
+          <Avatar emoji={parent?.avatar} size={64} />
+          <View style={styles.flex}>
+            <ThemedText type="title" themeColor="onHero">
+              {parent?.displayName}
+            </ThemedText>
+            <ThemedText type="small" themeColor="onHeroMuted">
+              @{parent?.username}
+            </ThemedText>
+          </View>
         </View>
-        <ThemedText type="title">{parent?.displayName}</ThemedText>
-        <ThemedText themeColor="textSecondary">@{parent?.username}</ThemedText>
-        <Badge
-          label={`Parent / Guardian • ${children.length} ${children.length === 1 ? 'child' : 'children'}`}
-          tone="primary"
-        />
-      </View>
-
-      <View style={styles.gap}>
-        <ThemedText type="label" themeColor="textSecondary">
-          My Children
-        </ThemedText>
+      }>
+      <Section title="My children">
         {children.map((c) => (
           <Card key={c.id} style={styles.childRow}>
-            <ThemedText style={styles.childAvatar}>{c.avatar}</ThemedText>
+            <Avatar emoji={c.avatar} />
             <View style={styles.flex}>
               <ThemedText type="smallBold">
                 {c.fullName}
@@ -64,38 +65,34 @@ export default function ProfileScreen() {
               </ThemedText>
             </View>
             {c.id === child?.id ? (
-              <Badge label="Viewing" tone="primary" />
+              <View>
+                <Badge label="Viewing" tone="primary" />
+              </View>
             ) : (
               <Button small variant="secondary" label="Switch" onPress={() => selectChild(c.id)} />
             )}
           </Card>
         ))}
-        <Button variant="secondary" label="+ Connect Another Child" onPress={() => router.push('/connect-child')} />
-      </View>
+        <Button variant="secondary" icon="plus" label="Connect a child" onPress={() => router.push('/connect-child')} />
+      </Section>
 
       {profile && (
         <Card>
-          <ThemedText type="label" themeColor="textSecondary">
-            Child Profile
-          </ThemedText>
-          <ThemedText type="heading">
-            {profile.avatar} {profile.fullName}
-          </ThemedText>
+          <ThemedText type="subtitle">{profile.firstName} at school</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            {sectionName(profile.grade, profile.section)}
+            {profile.school}
           </ThemedText>
-          <ThemedText type="small">{profile.school}</ThemedText>
           <View style={styles.facts}>
-            <Fact label="Class Adviser" value={profile.adviser ?? '—'} />
+            <Fact label="Adviser" value={profile.adviser ?? '—'} />
             <Fact label="Student ID" value={profile.studentCode} />
             {profile.sex && <Fact label="Sex" value={SEX_LABEL[profile.sex]} />}
           </View>
-          <ThemedText type="label" themeColor="textSecondary">
-            Subjects
-          </ThemedText>
           <View style={styles.wrap}>
             {profile.subjects.map((s) => (
-              <Badge key={s.code} label={s.name} tone="neutral" />
+              <View key={s.code} style={styles.subject}>
+                <SubjectIcon subject={s} size={28} />
+                <ThemedText type="caption">{s.name}</ThemedText>
+              </View>
             ))}
           </View>
         </Card>
@@ -106,6 +103,7 @@ export default function ProfileScreen() {
           <ListRow
             key={m.title}
             icon={m.icon}
+            tone={m.tone}
             title={m.title}
             subtitle={m.subtitle}
             onPress={() => router.push(m.href)}
@@ -113,7 +111,7 @@ export default function ProfileScreen() {
         ))}
       </Card>
 
-      <Button variant="danger" label="Sign out" onPress={confirmSignOut} />
+      <Button variant="danger" icon="signOut" label="Sign out" onPress={confirmSignOut} />
     </Screen>
   );
 }
@@ -130,20 +128,10 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  parent: { alignItems: 'center', gap: Spacing.one },
-  avatarCircle: {
-    width: 96,
-    height: 96,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.two,
-  },
-  avatar: { fontSize: 52, lineHeight: 64 },
-  gap: { gap: Spacing.two },
+  parent: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   flex: { flex: 1, gap: Spacing.half },
   childRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  childAvatar: { fontSize: 28, lineHeight: 36 },
   facts: { flexDirection: 'row', gap: Spacing.three, marginVertical: Spacing.two },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.three, rowGap: Spacing.two },
+  subject: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
 });

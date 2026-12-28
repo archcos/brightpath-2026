@@ -1,5 +1,6 @@
 import {
   activityBadge,
+  dueLabel,
   durationLabel,
   durationOptions,
   formatRelativeDay,
@@ -76,6 +77,11 @@ describe('relative dates', () => {
     expect(formatRelativeDay('2026-10-10 08:00:00')).toBe('Yesterday');
     expect(formatRelativeDay('2026-10-12')).toBe('Tomorrow');
     expect(formatRelativeDay('2026-10-20')).toBe('October 20');
+  });
+
+  it('dueLabel lowercases day names but not months', () => {
+    expect(dueLabel('2026-10-10')).toBe('Due yesterday');
+    expect(dueLabel('2026-10-20')).toBe('Due October 20');
   });
 
   it('formatTimeAgo shows the time today and days ago otherwise', () => {

@@ -35,3 +35,15 @@ test("can't go before the first page or past the last", async () => {
   expect(onChange).not.toHaveBeenCalled();
   expect(screen.getByRole('button', { name: 'Next ›' })).toBeDisabled();
 });
+
+test('goes back to the last page when the one being viewed is gone', async () => {
+  const onChange = jest.fn();
+  await renderPager(2, 10, onChange); // the only row on page 2 was removed
+  expect(onChange.mock.calls).toEqual([[1]]);
+});
+
+test('stays on page 1 when the list is empty', async () => {
+  const onChange = jest.fn();
+  await renderPager(1, 0, onChange);
+  expect(onChange).not.toHaveBeenCalled();
+});

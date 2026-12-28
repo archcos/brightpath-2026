@@ -1,109 +1,137 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { StatGrid, StatTile } from '@/components/stat-tile';
+import { ACTIVITY_ICON } from '@/components/activity-card';
+import { SubjectIcon } from '@/components/subject-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
+import { IconTile, type IconName, type Tone } from '@/components/ui/icon';
 import { ListRow } from '@/components/ui/list-row';
 import { ErrorState, Loading } from '@/components/ui/query-state';
 import { Screen } from '@/components/ui/screen';
 import { Section } from '@/components/ui/section';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useChild } from '@/context/child-context';
 import { useWeekly } from '@/hooks/queries';
-import { formatMonthDay, formatRelativeDay } from '@/utils/format';
+import { useTheme } from '@/hooks/use-theme';
+import { formatMonthDay, formatRelativeDay, plural } from '@/utils/format';
 
 export default function WeeklyScreen() {
+  const theme = useTheme();
   const { child } = useChild();
   const { data, isLoading, error, refetch, isRefetching } = useWeekly();
 
   if (isLoading) return <Loading />;
   if (error || !data) return <ErrorState error={error} onRetry={refetch} />;
+  const { stats } = data;
 
   return (
     <Screen refreshing={isRefetching} onRefresh={refetch}>
-      <Card tone="primarySoft">
-        <ThemedText type="label" themeColor="primary">
-          Weekly Summary
-        </ThemedText>
-        <ThemedText type="title">{child?.firstName}&apos;s Week</ThemedText>
-        <ThemedText themeColor="textSecondary">
+      <View style={[styles.band, { backgroundColor: theme.hero }]}>
+        <ThemedText type="small" themeColor="onHeroMuted">
           {formatMonthDay(data.start)} – {formatMonthDay(data.end)}
         </ThemedText>
+        <ThemedText type="title" themeColor="onHero">
+          {child?.firstName}&apos;s week
+        </ThemedText>
+        <ThemedText type="smallBold" themeColor="sun">
+          {plural(stats.lessons, 'lesson')} in class
+        </ThemedText>
+      </View>
+
+      <Card style={styles.progress}>
+        <Progress icon="book" tone="primary" label="Summaries read" value={stats.lessonsReviewed} total={stats.summariesAvailable} />
+        <Progress icon="check" tone="success" label="Schoolwork done" value={stats.completed} total={stats.assignments} />
       </Card>
 
-      <Section title="Learning">
-        <StatGrid>
-          <StatTile icon="🏫" value={data.stats.lessons} label="Classroom Lessons" />
-          <StatTile icon="✨" value={data.stats.summariesAvailable} label="Summaries Available" />
-          <StatTile icon="👀" value={data.stats.lessonsReviewed} label="Lessons Reviewed" />
-        </StatGrid>
-      </Section>
-
-      <Section title="Schoolwork">
-        <StatGrid>
-          <StatTile icon="📝" value={data.stats.assignments} label="Assignments" />
-          <StatTile icon="✅" value={data.stats.completed} label="Completed" />
-          <StatTile icon="⏳" value={data.stats.pending} label="Pending" />
-        </StatGrid>
-      </Section>
-
-      <Section title="Coming Up">
-        <Card>
-          {data.comingUp.map((a) => (
-            <ListRow
-              key={a.id}
-              title={a.title}
-              subtitle={`Due ${formatRelativeDay(a.dueOn)}`}
-              onPress={() => router.push({ pathname: '/activity/[slug]', params: { slug: a.slug } })}
-            />
-          ))}
-          <View style={styles.wrap}>
-            {data.later.map((l) => (
-              <Badge key={l} label={l} tone="neutral" />
+      {(data.comingUp.length > 0 || data.later.length > 0) && (
+        <Section title="Coming up">
+          <Card>
+            {data.comingUp.map((a) => (
+              <ListRow
+                key={a.id}
+                icon={ACTIVITY_ICON[a.type]}
+                title={a.title}
+                subtitle={formatRelativeDay(a.dueOn)}
+                onPress={() => router.push({ pathname: '/activity/[slug]', params: { slug: a.slug } })}
+              />
             ))}
-          </View>
-        </Card>
-      </Section>
-
-      <Section title={`What ${child?.firstName} Learned This Week`}>
-        {data.learned.map((l) => (
-          <Card
-            key={l.slug}
-            onPress={() => router.push({ pathname: '/lesson/[slug]', params: { slug: l.slug } })}
-            accessibilityLabel={`${l.subject}: ${l.title}`}>
-            <ThemedText type="caption" style={{ color: l.color, fontWeight: 700 }}>
-              {l.subject}
-            </ThemedText>
-            <ThemedText type="smallBold">{l.title}</ThemedText>
+            {data.later.length > 0 && (
+              <View style={styles.wrap}>
+                {data.later.map((l) => (
+                  <Badge key={l} label={l} tone="neutral" />
+                ))}
+              </View>
+            )}
           </Card>
-        ))}
-      </Section>
+        </Section>
+      )}
+
+      {data.learned.length > 0 && (
+        <Section title="Learned this week">
+          {data.learned.map((l) => (
+            <Card
+              key={l.slug}
+              onPress={() => router.push({ pathname: '/lesson/[slug]', params: { slug: l.slug } })}
+              accessibilityLabel={`${l.subject}: ${l.title}`}
+              style={styles.row}>
+              <SubjectIcon subject={{ name: l.subject, color: l.color }} />
+              <View style={styles.flex}>
+                <ThemedText type="smallBold">{l.title}</ThemedText>
+                <ThemedText type="caption" themeColor="textSecondary">
+                  {l.subject}
+                </ThemedText>
+              </View>
+            </Card>
+          ))}
+        </Section>
+      )}
 
       {data.tips.length > 0 && (
-        <Section title="How You Can Help">
-          <Card>
-            {data.tips.map((tip, i) => (
-              <View key={i} style={styles.tip}>
-                <ThemedText type="smallBold" themeColor="primary">
-                  {i + 1}
-                </ThemedText>
-                <ThemedText style={styles.flex}>{tip}</ThemedText>
-              </View>
-            ))}
-          </Card>
-          <ThemedText type="caption" themeColor="textSecondary">
-            Suggestions are generated from this week&apos;s lessons.
-          </ThemedText>
+        <Section title="Try at home">
+          {data.tips.map((tip, i) => (
+            <Card key={i} tone="warningSoft" style={styles.row}>
+              <IconTile icon="lightbulb" tone="warning" size={36} />
+              <ThemedText type="small" style={styles.flex}>
+                {tip}
+              </ThemedText>
+            </Card>
+          ))}
         </Section>
       )}
     </Screen>
   );
 }
 
+function Progress({ icon, tone, label, value, total }: { icon: IconName; tone: Tone; label: string; value: number; total: number }) {
+  const theme = useTheme();
+  const percent = total ? Math.min(100, (value / total) * 100) : 0;
+  return (
+    <View style={styles.row} accessible accessibilityLabel={`${label}: ${value} of ${total}`}>
+      <IconTile icon={icon} tone={tone} />
+      <View style={styles.flex}>
+        <View style={styles.between}>
+          <ThemedText type="smallBold">{label}</ThemedText>
+          <ThemedText type="smallBold">
+            {value}/{total}
+          </ThemedText>
+        </View>
+        <View style={[styles.track, { backgroundColor: theme[`${tone}Soft`] }]}>
+          <View style={[styles.bar, { width: `${percent}%`, backgroundColor: theme[tone] }]} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  band: { borderRadius: Radius.lg, padding: Spacing.four, gap: Spacing.one },
+  progress: { gap: Spacing.three },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  flex: { flex: 1, gap: Spacing.one },
+  between: { flexDirection: 'row', justifyContent: 'space-between' },
+  track: { height: 10, borderRadius: Radius.pill, overflow: 'hidden' },
+  bar: { height: '100%', borderRadius: Radius.pill },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, paddingTop: Spacing.two },
-  tip: { flexDirection: 'row', gap: Spacing.three, paddingVertical: Spacing.one },
-  flex: { flex: 1 },
 });

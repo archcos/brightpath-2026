@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { Link } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -36,16 +37,22 @@ export default function SignInScreen() {
   };
 
   return (
-    <Screen tab>
-      <View style={styles.hero}>
-        <View style={[styles.logo, { backgroundColor: theme.primarySoft }]}>
-          <ThemedText style={styles.logoIcon}>🌟</ThemedText>
+    <Screen
+      tab
+      hero={
+        <View style={styles.hero}>
+          <Image source={require('@/assets/images/logo.png')} style={styles.logo} alt="" />
+          <ThemedText type="title" themeColor="onHero">
+            Bright
+            <ThemedText type="title" themeColor="sun">
+              Path
+            </ThemedText>
+          </ThemedText>
+          <ThemedText themeColor="onHeroMuted" style={styles.center}>
+            Learn today. Be ready for tomorrow.
+          </ThemedText>
         </View>
-        <ThemedText type="title">BrightPath</ThemedText>
-        <ThemedText themeColor="textSecondary" style={styles.center}>
-          Learn today. Be ready for tomorrow.
-        </ThemedText>
-      </View>
+      }>
 
       {notice && !error && (
         <Card tone="warningSoft">
@@ -94,7 +101,7 @@ export default function SignInScreen() {
       </Card>
 
       <Link href="/sign-up" style={styles.link}>
-        <ThemedText themeColor="textSecondary">New to BrightPath? </ThemedText>
+        <ThemedText themeColor="textSecondary">New here? </ThemedText>
         <ThemedText type="link">Create an account</ThemedText>
       </Link>
     </Screen>
@@ -102,9 +109,8 @@ export default function SignInScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', gap: Spacing.two, marginTop: Spacing.five },
-  logo: { width: 88, height: 88, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
-  logoIcon: { fontSize: 48, lineHeight: 58 },
+  hero: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.four },
+  logo: { width: 80, height: 80, borderRadius: Radius.lg },
   center: { textAlign: 'center' },
   form: { gap: Spacing.three, padding: Spacing.four },
   error: { borderRadius: Radius.sm, padding: Spacing.two + 2 },

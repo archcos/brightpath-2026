@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -16,7 +17,7 @@ import { useSchools, useSetPermissions, useSuperUpdateUser, useSuperUser } from 
 import { useTheme } from '@/hooks/use-theme';
 import type { Permission, Role, SuperUserDetail, UserStatus } from '@/types/api';
 import { confirmDestructive } from '@/utils/confirm';
-import { PERMISSION_LABEL, ROLE_LABEL, roleOptions, STATUS_OPTIONS, STATUS_TONE } from '@/utils/roles';
+import { PERMISSION_LABEL, ROLE_LABEL, roleOptions, STATUS_LABEL, STATUS_OPTIONS, STATUS_TONE } from '@/utils/roles';
 
 const SCHOOL_ROLES: Role[] = ['teacher', 'admin'];
 
@@ -63,7 +64,7 @@ function UserEditor({ data }: { data: SuperUserDetail }) {
     <Screen>
       <Stack.Screen options={{ title: user.displayName }} />
       <Card style={styles.header}>
-        <ThemedText style={styles.avatar}>{user.avatar}</ThemedText>
+        <Avatar emoji={user.avatar} size={64} />
         <View style={styles.flex}>
           <ThemedText type="heading">{user.displayName}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary" selectable>
@@ -72,7 +73,7 @@ function UserEditor({ data }: { data: SuperUserDetail }) {
           {user.school && <ThemedText type="small">{user.school.name}</ThemedText>}
           <View style={styles.badges}>
             <Badge label={ROLE_LABEL[user.role]} tone="primary" />
-            <Badge label={user.status} tone={STATUS_TONE[user.status]} />
+            <Badge label={STATUS_LABEL[user.status]} tone={STATUS_TONE[user.status]} />
           </View>
         </View>
       </Card>
@@ -80,10 +81,10 @@ function UserEditor({ data }: { data: SuperUserDetail }) {
       {user.role === 'admin' && user.status === 'pending' && (
         <Card tone="warningSoft">
           <ThemedText type="smallBold">
-            Requested school admin access for {user.school?.name ?? 'a school'}
+            Wants to manage {user.school?.name ?? 'a school'}
           </ThemedText>
           <Button
-            label="Approve school admin"
+            label="Approve"
             loading={update.isPending}
             onPress={() => update.mutate({ id: user.id, patch: { status: 'active' } })}
           />
@@ -117,9 +118,6 @@ function UserEditor({ data }: { data: SuperUserDetail }) {
               />
             )}
             <Select<UserStatus> label="Status" options={STATUS_OPTIONS} value={status} onChange={setStatus} />
-            <ThemedText type="caption" themeColor="textSecondary">
-              Accounts are never deleted — disable them instead.
-            </ThemedText>
             {update.error && (
               <ThemedText type="caption" themeColor="danger">
                 {update.error.message}
@@ -137,10 +135,7 @@ function UserEditor({ data }: { data: SuperUserDetail }) {
 
       {user.role === 'admin' && permissions && (
         <Card>
-          <ThemedText type="subtitle">School admin permissions</ThemedText>
-          <ThemedText type="caption" themeColor="textSecondary">
-            What this admin can do inside {user.school?.name ?? 'their school'}. Changes apply immediately.
-          </ThemedText>
+          <ThemedText type="subtitle">Permissions</ThemedText>
           {(Object.keys(PERMISSION_LABEL) as Permission[]).map((p) => (
             <ListRow
               key={p}
@@ -170,7 +165,6 @@ function UserEditor({ data }: { data: SuperUserDetail }) {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  avatar: { fontSize: 40, lineHeight: 50 },
   flex: { flex: 1, gap: Spacing.one },
   badges: { flexDirection: 'row', gap: Spacing.two },
 });

@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { lastSyncLabel, PendantStatus } from '@/components/pendant-status';
 import { ThemedText } from '@/components/themed-text';
+import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -25,7 +26,7 @@ import {
 import { useTheme } from '@/hooks/use-theme';
 import type { AdminUserDetail, Pendant, UserStatus } from '@/types/api';
 import { confirmDestructive } from '@/utils/confirm';
-import { ROLE_LABEL, roleOptions, STATUS_OPTIONS, STATUS_TONE } from '@/utils/roles';
+import { ROLE_LABEL, roleOptions, STATUS_LABEL, STATUS_OPTIONS, STATUS_TONE } from '@/utils/roles';
 import { sectionName } from '@/utils/format';
 
 export default function AdminUserScreen() {
@@ -95,7 +96,7 @@ function UserEditor({ data }: { data: AdminUserDetail }) {
     <Screen>
       <Stack.Screen options={{ title: user.displayName }} />
       <Card style={styles.header}>
-        <ThemedText style={styles.avatar}>{user.avatar}</ThemedText>
+        <Avatar emoji={user.avatar} size={64} />
         <View style={styles.flex}>
           <ThemedText type="heading">{user.displayName}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary" selectable>
@@ -103,27 +104,27 @@ function UserEditor({ data }: { data: AdminUserDetail }) {
           </ThemedText>
           <View style={styles.badges}>
             <Badge label={ROLE_LABEL[user.role]} tone="primary" />
-            <Badge label={user.status} tone={STATUS_TONE[user.status]} />
+            <Badge label={STATUS_LABEL[user.status]} tone={STATUS_TONE[user.status]} />
           </View>
         </View>
       </Card>
 
       {!data.editable && (
         <Card tone="primarySoft">
-          <ThemedText type="small">Admin accounts are managed by BrightPath super admins.</ThemedText>
+          <ThemedText type="small">BrightPath manages admin accounts.</ThemedText>
         </Card>
       )}
       {data.editable && !canEdit && (
         <Card tone="primarySoft">
           <ThemedText type="small">
-            A super admin hasn&apos;t given you permission to manage {user.role === 'teacher' ? 'teachers' : 'parents'}.
+            View only: you don&apos;t have permission to change {user.role === 'teacher' ? 'teachers' : 'parents'}.
           </ThemedText>
         </Card>
       )}
 
       {canEdit && user.role === 'teacher' && user.status === 'pending' && (
         <Card tone="warningSoft">
-          <ThemedText type="smallBold">This teacher is waiting for approval</ThemedText>
+          <ThemedText type="smallBold">Waiting for approval</ThemedText>
           <Button
             label="Approve teacher"
             loading={update.isPending}
@@ -141,9 +142,6 @@ function UserEditor({ data }: { data: AdminUserDetail }) {
           </>
         )}
         <Select<UserStatus> label="Status" options={STATUS_OPTIONS} value={status} onChange={setStatus} />
-        <ThemedText type="caption" themeColor="textSecondary">
-          Accounts are never deleted — disable them instead. Disabled accounts can be re-enabled.
-        </ThemedText>
         {update.error && (
           <ThemedText type="caption" themeColor="danger">
             {update.error.message}
@@ -157,8 +155,7 @@ function UserEditor({ data }: { data: AdminUserDetail }) {
         <Card>
           <ThemedText type="subtitle">Classes</ThemedText>
           <ThemedText type="caption" themeColor="textSecondary">
-            Teachers can only post lessons and activities for the classes picked here. Removing a class turns it off but
-            keeps the teacher&apos;s past lessons.
+            Tap the subjects they teach. Past lessons are always kept.
           </ThemedText>
           {activeSections.length > 4 && (
             <TextField
@@ -227,7 +224,7 @@ function UserEditor({ data }: { data: AdminUserDetail }) {
           ) : (
             data.children.map((c) => (
               <ThemedText key={c.id} type="small">
-                {c.fullName} — {sectionName(c.grade, c.section)}
+                {c.fullName} • {sectionName(c.grade, c.section)}
               </ThemedText>
             ))
           )}
@@ -271,14 +268,11 @@ function TeacherPendantCard({ userId, pendant, canManage }: { userId: number; pe
   return (
     <Card>
       <ThemedText type="subtitle">Recording pendant</ThemedText>
-      <ThemedText type="caption" themeColor="textSecondary">
-        The teacher wears it to record lessons. Only this teacher and school admins see its status.
-      </ThemedText>
       {pendant ? (
         <PendantStatus pendant={pendant} />
       ) : (
         <ThemedText type="small" themeColor="textSecondary">
-          No pendant assigned.
+          None yet.
         </ThemedText>
       )}
       {canManage && (
@@ -288,12 +282,12 @@ function TeacherPendantCard({ userId, pendant, canManage }: { userId: number; pe
           options={options}
           value={pendant ? String(pendant.id) : NO_PENDANT}
           onChange={change}
-          emptyText="No free pendants. Register one or take one back on the Pendants tab."
+          emptyText="No free pendants"
         />
       )}
       {canManage && options.length === 1 && !pendant && (
         <ThemedText type="caption" themeColor="textSecondary">
-          No free pendants. Register one or take one back on the Pendants tab.
+          No free pendants. Add one on the Pendants tab.
         </ThemedText>
       )}
       {assign.error && (
@@ -307,7 +301,6 @@ function TeacherPendantCard({ userId, pendant, canManage }: { userId: number; pe
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  avatar: { fontSize: 40, lineHeight: 50 },
   flex: { flex: 1, gap: Spacing.one },
   badges: { flexDirection: 'row', gap: Spacing.two },
   gap: { gap: Spacing.two, marginTop: Spacing.two },

@@ -4,7 +4,9 @@ import { Animated, Modal, PanResponder, Pressable, StyleSheet, View } from 'reac
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
+import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { ListRow } from '@/components/ui/list-row';
 import { Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/context/auth-context';
@@ -64,10 +66,10 @@ export function SideMenu() {
         accessibilityLabel="Open menu"
         style={({ pressed }) => [
           styles.button,
-          { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+          { backgroundColor: theme.heroSoft },
           pressed && styles.pressed,
         ]}>
-        <ThemedText style={styles.icon}>☰</ThemedText>
+        <Icon name="menu" color="onHero" />
       </Pressable>
 
       <Modal visible={open} transparent statusBarTranslucent animationType="none" onRequestClose={() => hide()}>
@@ -96,9 +98,7 @@ export function SideMenu() {
             ]}>
             <View style={styles.content}>
               <View style={styles.who}>
-                <View style={[styles.avatarCircle, { backgroundColor: theme.primarySoft }]}>
-                  <ThemedText style={styles.avatar}>{user?.avatar}</ThemedText>
-                </View>
+                <Avatar emoji={user?.avatar} size={52} />
                 <View style={styles.flex}>
                   <ThemedText type="smallBold">{user?.displayName}</ThemedText>
                   <ThemedText type="caption" themeColor="textSecondary">
@@ -110,16 +110,16 @@ export function SideMenu() {
 
               <View>
                 <ListRow
-                  icon={mode === 'dark' ? '☀️' : '🌙'}
+                  icon={mode === 'dark' ? 'sun' : 'moon'}
                   title={mode === 'dark' ? 'Light mode' : 'Dark mode'}
                   onPress={() => update({ theme: mode === 'dark' ? 'light' : 'dark' })}
                   right={<View />}
                 />
-                <ListRow icon="⚙️" title="Settings" onPress={() => hide(() => router.push('/settings'))} />
+                <ListRow icon="gear" title="Settings" onPress={() => hide(() => router.push('/settings'))} />
               </View>
             </View>
             <View style={styles.footer}>
-              <Button variant="danger" label="Sign out" onPress={confirmSignOut} />
+              <Button variant="danger" icon="signOut" label="Sign out" onPress={confirmSignOut} />
             </View>
           </Animated.View>
         </View>
@@ -133,11 +133,9 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: Radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  icon: { fontSize: 20, lineHeight: 26 },
   pressed: { opacity: 0.7 },
   fill: { flex: 1, flexDirection: 'row', justifyContent: 'flex-end' },
   scrim: { backgroundColor: 'rgba(0,0,0,0.45)' },
@@ -150,8 +148,6 @@ const styles = StyleSheet.create({
   },
   content: { paddingHorizontal: Spacing.three, gap: Spacing.three },
   who: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  avatarCircle: { width: 52, height: 52, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
-  avatar: { fontSize: 28, lineHeight: 36 },
   flex: { flex: 1, gap: Spacing.half },
   footer: { paddingHorizontal: Spacing.three },
 });

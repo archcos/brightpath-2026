@@ -36,7 +36,7 @@ export function Section({ title, subtitle, action, children }: SectionProps) {
 }
 
 const styles = StyleSheet.create({
-  section: { gap: Spacing.three },
+  section: { gap: Spacing.two + Spacing.one },
   header: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.two },
   titles: { flex: 1, gap: Spacing.half },
 });

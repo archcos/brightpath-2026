@@ -67,10 +67,10 @@ export default function NewUserScreen() {
         <Card tone="successSoft">
           <ThemedText type="heading">Parent account created</ThemedText>
           <ThemedText>
-            {createdParent.displayName} can now sign in as @{createdParent.username} with the temporary password you set.
+            {createdParent.displayName} can sign in as @{createdParent.username}.
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            They&apos;ll appear in your Users list once they connect their child with the student code and birth date.
+            They&apos;ll show in your list after they connect a child.
           </ThemedText>
         </Card>
         <Button label="Done" onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} />
@@ -81,7 +81,7 @@ export default function NewUserScreen() {
   if (roles.length === 0) {
     return (
       <Screen>
-        <ThemedText>A super admin hasn&apos;t given you permission to create accounts.</ThemedText>
+        <ThemedText>You don&apos;t have permission to create accounts.</ThemedText>
       </Screen>
     );
   }
@@ -91,7 +91,7 @@ export default function NewUserScreen() {
       <Select<SchoolRole> label="Role" options={roles} value={role} onChange={setRole} />
       {role === 'teacher' && (
         <ThemedText type="small" themeColor="textSecondary">
-          The teacher will belong to {(managedSchool ?? user?.school)?.name}. Assign their classes after creating the account.
+          Joins {(managedSchool ?? user?.school)?.name}. You&apos;ll assign classes next.
         </ThemedText>
       )}
       <NameFields value={name} onChange={setName} />
@@ -116,7 +116,7 @@ export default function NewUserScreen() {
         error={password && password.length < 8 ? 'At least 8 characters' : undefined}
       />
       <ThemedText type="caption" themeColor="textSecondary">
-        Share the temporary password with the person privately.
+        Share this password with them privately.
       </ThemedText>
       {error && (
         <ThemedText type="small" themeColor="danger">

@@ -2,8 +2,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Badge } from '@/components/ui/badge';
-import { Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { IconTile } from '@/components/ui/icon';
+import { Spacing } from '@/constants/theme';
 import type { Pendant } from '@/types/api';
 import { formatRelativeDay, formatTime } from '@/utils/format';
 
@@ -20,14 +20,10 @@ export function lastSyncLabel(pendant: Pendant) {
  * No battery level: the pendant only reports when it syncs, so a live-looking battery bar would mislead.
  */
 export function PendantStatus({ pendant, heading }: { pendant: Pendant; heading?: string }) {
-  const theme = useTheme();
-
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
-        <View style={[styles.icon, { backgroundColor: theme.primarySoft }]}>
-          <ThemedText style={styles.iconText}>🎙️</ThemedText>
-        </View>
+        <IconTile icon="mic" tone={pendant.online ? 'success' : 'primary'} />
         <View style={styles.flex}>
           {heading && (
             <ThemedText type="label" themeColor="textSecondary">
@@ -35,13 +31,12 @@ export function PendantStatus({ pendant, heading }: { pendant: Pendant; heading?
             </ThemedText>
           )}
           <ThemedText type="subtitle">{pendant.code}</ThemedText>
+          <ThemedText type="caption" themeColor="textSecondary">
+            {lastSyncLabel(pendant)}
+          </ThemedText>
         </View>
         <Badge label={pendant.online ? 'Connected' : 'Offline'} tone={pendant.online ? 'success' : 'neutral'} />
       </View>
-
-      <ThemedText type="caption" themeColor="textSecondary">
-        {lastSyncLabel(pendant)} • {pendant.connection} • firmware {pendant.firmware}
-      </ThemedText>
     </View>
   );
 }
@@ -50,6 +45,4 @@ const styles = StyleSheet.create({
   wrap: { gap: Spacing.three },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   flex: { flex: 1, gap: Spacing.half },
-  icon: { width: 44, height: 44, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  iconText: { fontSize: 22, lineHeight: 28 },
 });
