@@ -1,4 +1,4 @@
-import { Platform, StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
+import { StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
 
 import { Fonts, type ThemeColor } from '@/constants/theme';
 import { TEXT_SCALE, useSettings } from '@/context/settings-context';
@@ -32,14 +32,14 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
 }
 
 const styles = StyleSheet.create({
-  default: { fontSize: 16, lineHeight: 24, fontWeight: 400 },
-  title: { fontSize: 28, lineHeight: 34, fontWeight: 800 },
-  heading: { fontSize: 20, lineHeight: 26, fontWeight: 700 },
-  subtitle: { fontSize: 17, lineHeight: 24, fontWeight: 600 },
-  small: { fontSize: 14, lineHeight: 20, fontWeight: 400 },
-  smallBold: { fontSize: 14, lineHeight: 20, fontWeight: 600 },
-  caption: { fontSize: 12, lineHeight: 16, fontWeight: 500 },
-  label: { fontSize: 11, lineHeight: 14, fontWeight: 700, letterSpacing: 0.8, textTransform: 'uppercase' },
-  link: { fontSize: 14, lineHeight: 20, fontWeight: 600 },
-  code: { fontFamily: Fonts.mono, fontWeight: Platform.select({ android: 700 }) ?? 500, fontSize: 12 },
+  default: { fontFamily: Fonts.regular, fontSize: 16, lineHeight: 24 },
+  title: { fontFamily: Fonts.bold, fontSize: 25, lineHeight: 32, letterSpacing: -0.5 },
+  heading: { fontFamily: Fonts.bold, fontSize: 18, lineHeight: 24, letterSpacing: -0.3 },
+  subtitle: { fontFamily: Fonts.semibold, fontSize: 16, lineHeight: 22, letterSpacing: -0.2 },
+  small: { fontFamily: Fonts.regular, fontSize: 14, lineHeight: 21 },
+  smallBold: { fontFamily: Fonts.semibold, fontSize: 14, lineHeight: 20 },
+  caption: { fontFamily: Fonts.medium, fontSize: 12, lineHeight: 17 },
+  label: { fontFamily: Fonts.semibold, fontSize: 12, lineHeight: 16 },
+  link: { fontFamily: Fonts.semibold, fontSize: 14, lineHeight: 20 },
+  code: { fontFamily: Fonts.mono, fontSize: 12 },
 });

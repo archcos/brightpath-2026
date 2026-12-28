@@ -104,7 +104,6 @@ export function Screen({ children, tab, hero, refreshing = false, onRefresh, foo
           {hero && (
             <View style={[styles.hero, { backgroundColor: theme.hero, paddingTop: insets.top + Spacing.three }]}>
               <View style={[styles.circle, styles.circleBig, { backgroundColor: theme.cyan }]} />
-              <View style={[styles.circle, styles.circleSmall, { backgroundColor: theme.sun }]} />
               <View style={styles.heroInner}>{hero}</View>
             </View>
           )}
@@ -144,7 +143,6 @@ const styles = StyleSheet.create({
   },
   heroInner: { width: '100%', maxWidth: MaxContentWidth + Spacing.three * 2, paddingHorizontal: Spacing.three, gap: Spacing.three },
   circle: { position: 'absolute', borderRadius: Radius.pill, pointerEvents: 'none' },
-  circleBig: { width: 220, height: 220, top: -110, right: -60, opacity: 0.28 },
-  circleSmall: { width: 90, height: 90, bottom: -50, right: 90, opacity: 0.22 },
+  circleBig: { width: 220, height: 220, top: -110, right: -60, opacity: 0.16 },
   statusStrip: { position: 'absolute', top: 0, left: 0, right: 0 },
 });

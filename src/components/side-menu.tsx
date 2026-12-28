@@ -98,7 +98,7 @@ export function SideMenu() {
             ]}>
             <View style={styles.content}>
               <View style={styles.who}>
-                <Avatar emoji={user?.avatar} size={52} />
+                <Avatar person={user} size={48} />
                 <View style={styles.flex}>
                   <ThemedText type="smallBold">{user?.displayName}</ThemedText>
                   <ThemedText type="caption" themeColor="textSecondary">

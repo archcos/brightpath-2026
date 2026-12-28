@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 
 import { PendantKeys } from '@/components/pendant-keys';
 import { PendantStatus } from '@/components/pendant-status';
@@ -19,7 +19,7 @@ import { Screen } from '@/components/ui/screen';
 import { SearchField } from '@/components/ui/search-field';
 import { FilterRow, Select } from '@/components/ui/select';
 import { TextField } from '@/components/ui/text-field';
-import { Spacing } from '@/constants/theme';
+import { Fonts, Spacing } from '@/constants/theme';
 import { useAuth } from '@/context/auth-context';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useTheme } from '@/hooks/use-theme';
@@ -153,7 +153,7 @@ function UsersTab({ perms }: { perms: Permissions }) {
             style={styles.row}
             onPress={() => router.push({ pathname: '/admin/user/[id]', params: { id: String(u.id) } })}
             accessibilityLabel={`${u.displayName}, ${ROLE_LABEL[u.role]}, ${u.status}`}>
-            <Avatar emoji={u.avatar} />
+            <Avatar person={u} />
             <View style={styles.flex}>
               <ThemedText type="smallBold">{u.displayName}</ThemedText>
               <ThemedText type="caption" themeColor="textSecondary">
@@ -644,5 +644,5 @@ const styles = StyleSheet.create({
   badges: { gap: Spacing.one, alignItems: 'flex-end' },
   formRow: { flexDirection: 'row', gap: Spacing.two },
   gradeField: { width: 90 },
-  key: { fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }) },
+  key: { fontFamily: Fonts.mono },
 });

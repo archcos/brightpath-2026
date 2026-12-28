@@ -6,10 +6,10 @@ export const Colors = {
   light: {
     text: '#12142B',
     textSecondary: '#5B5F7A',
-    background: '#F5F7FF',
+    background: '#F6F7FB',
     backgroundElement: '#FFFFFF',
     backgroundSelected: '#EEF0FF',
-    border: '#E3E6F3',
+    border: '#E4E7EF',
     primary: '#1A36B4',
     primarySoft: '#E6EBFF',
     onPrimary: '#FFFFFF',
@@ -62,16 +62,14 @@ export const Colors = {
 export type ThemeColors = { [K in keyof typeof Colors.light]: string };
 export type ThemeColor = keyof ThemeColors;
 
-export const Fonts = Platform.select({
-  ios: { sans: 'system-ui', serif: 'ui-serif', rounded: 'ui-rounded', mono: 'ui-monospace' },
-  default: { sans: 'normal', serif: 'serif', rounded: 'normal', mono: 'monospace' },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+/** Plus Jakarta Sans, as on the website. One file per weight, so pick a family here and never set `fontWeight`. */
+export const Fonts = {
+  regular: 'PlusJakartaSans_400Regular',
+  medium: 'PlusJakartaSans_500Medium',
+  semibold: 'PlusJakartaSans_600SemiBold',
+  bold: 'PlusJakartaSans_700Bold',
+  mono: Platform.select({ ios: 'Menlo', default: 'monospace' }),
+};
 
 export const Spacing = {
   half: 2,
@@ -83,9 +81,9 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const Radius = { sm: 8, md: 14, lg: 24, pill: 999 } as const;
+export const Radius = { sm: 8, md: 12, lg: 18, pill: 999 } as const;
 
-export const CardShadow = '0 1px 2px rgba(18,20,43,0.04), 0 8px 24px -12px rgba(26,54,180,0.18)';
+export const CardShadow = '0 1px 2px rgba(18,20,43,0.05)';
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80, web: 96 }) ?? 0;
 /** Keeps header buttons off the screen edge; the native headers already add their own margin. */

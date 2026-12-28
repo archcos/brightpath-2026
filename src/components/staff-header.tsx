@@ -1,3 +1,4 @@
+import { type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { SideMenu } from '@/components/side-menu';
@@ -10,14 +11,14 @@ import { useAuth } from '@/context/auth-context';
  * Header band content for teacher, school admin and super admin home screens: a greeting by first name, with the
  * school (or other context) above it. Theme, settings and sign out live in the side menu.
  */
-export function StaffHeader({ eyebrow }: { eyebrow?: string }) {
+export function StaffHeader({ eyebrow, action }: { eyebrow?: string; action?: ReactNode }) {
   const { user } = useAuth();
   return (
     <View style={styles.row}>
-      <Avatar emoji={user?.avatar} size={52} />
+      <Avatar person={user} size={48} />
       <View style={styles.flex}>
         {eyebrow && (
-          <ThemedText type="small" themeColor="onHeroMuted">
+          <ThemedText type="caption" themeColor="onHeroMuted">
             {eyebrow}
           </ThemedText>
         )}
@@ -25,12 +26,13 @@ export function StaffHeader({ eyebrow }: { eyebrow?: string }) {
           Hi{user ? `, ${user.firstName}` : ''}!
         </ThemedText>
       </View>
+      {action}
       <SideMenu />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  flex: { flex: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  flex: { flex: 1, marginLeft: Spacing.one },
 });

@@ -41,7 +41,7 @@ export default function ProfileScreen() {
       tab
       hero={
         <View style={styles.parent}>
-          <Avatar emoji={parent?.avatar} size={64} />
+          <Avatar person={parent} size={56} />
           <View style={styles.flex}>
             <ThemedText type="title" themeColor="onHero">
               {parent?.displayName}
@@ -55,7 +55,7 @@ export default function ProfileScreen() {
       <Section title="My children">
         {children.map((c) => (
           <Card key={c.id} style={styles.childRow}>
-            <Avatar emoji={c.avatar} />
+            <Avatar person={c} />
             <View style={styles.flex}>
               <ThemedText type="smallBold">
                 {c.fullName}

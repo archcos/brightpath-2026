@@ -16,18 +16,20 @@ const keys = {
   sectionOptions: ['teacher', 'section-options'] as const,
 };
 
-/** Reminders such as "review your AI summary before midnight". Polled so the 10 PM reminder shows up. */
-export const useTeacherNotifications = () =>
+/** Reminders such as "your lesson summary is live", with the unread total for the bell. Polled so new ones show up. */
+export const useTeacherNotifications = (page: number) =>
   useQuery({
-    queryKey: keys.notifications,
-    queryFn: () => teacherApi.notifications().then((r) => r.notifications),
+    queryKey: [...keys.notifications, page],
+    queryFn: () => teacherApi.notifications(page),
+    placeholderData: keepPreviousData,
     refetchInterval: 5 * 60_000,
   });
 
-export function useReadTeacherNotification() {
+/** Marks one notification read, or all of them without an id. */
+export function useReadTeacherNotifications() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: teacherApi.readNotification,
+    mutationFn: (id?: number) => (id ? teacherApi.readNotification(id) : teacherApi.readAllNotifications()),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.notifications }),
   });
 }

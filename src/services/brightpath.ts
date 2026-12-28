@@ -35,7 +35,6 @@ import type {
   TeacherActivityDetail,
   TeacherLesson,
   TeacherLessonDetail,
-  TeacherNotification,
   TeacherProfile,
   User,
   UserStatus,
@@ -192,7 +191,9 @@ export const teacherApi = {
   pendant: () => api<{ pendant: Pendant | null; canAddKeys: boolean }>('/teacher/pendant'),
   /** A new upload key for the teacher's own pendant (shown once), if their school admin allows it. */
   newPendantKey: () => api<{ deviceKey: string }>('/teacher/pendant/key', { method: 'POST' }),
-  notifications: () => api<{ notifications: TeacherNotification[] }>('/teacher/notifications'),
+  notifications: (page: number) =>
+    api<Paged & { notifications: AppNotification[]; unread: number }>(`/teacher/notifications${qs({ page })}`),
+  readAllNotifications: () => api<void>('/teacher/notifications/read-all', { method: 'POST' }),
   readNotification: (id: number) => api<void>(`/teacher/notifications/${id}/read`, { method: 'PATCH' }),
   recordings: () => api<{ recordings: Recording[] }>('/teacher/recordings'),
   /** Attach a recording to one of the teacher's lessons; it is (re)summarized in the background. */

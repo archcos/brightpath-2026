@@ -63,7 +63,7 @@ function UserRow({ user }: { user: User }) {
       style={styles.row}
       onPress={() => router.push({ pathname: '/super/user/[id]', params: { id: String(user.id) } })}
       accessibilityLabel={`${user.displayName}, ${ROLE_LABEL[user.role]}, ${user.status}`}>
-      <Avatar emoji={user.avatar} />
+      <Avatar person={user} />
       <View style={styles.flex}>
         <ThemedText type="smallBold">{user.displayName}</ThemedText>
         <ThemedText type="caption" themeColor="textSecondary">

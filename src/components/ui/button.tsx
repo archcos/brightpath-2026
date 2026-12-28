@@ -54,10 +54,10 @@ export function Button({ label, onPress, variant = 'primary', loading, disabled,
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 50,
+    minHeight: 48,
     flexDirection: 'row',
     gap: Spacing.two,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.md,
     paddingHorizontal: Spacing.four,
     alignItems: 'center',
     justifyContent: 'center',

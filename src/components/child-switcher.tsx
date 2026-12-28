@@ -30,7 +30,7 @@ export function ChildSwitcher() {
               pressed && styles.pressed,
             ]}>
             <ThemedText type="smallBold" style={{ color: active ? theme.onSun : theme.onHero }}>
-              {c.avatar} {c.firstName}
+              {c.firstName}
             </ThemedText>
           </Pressable>
         );

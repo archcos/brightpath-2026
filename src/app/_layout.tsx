@@ -1,4 +1,9 @@
+import { PlusJakartaSans_400Regular } from '@expo-google-fonts/plus-jakarta-sans/400Regular';
+import { PlusJakartaSans_500Medium } from '@expo-google-fonts/plus-jakarta-sans/500Medium';
+import { PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-sans/600SemiBold';
+import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/700Bold';
 import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -12,7 +17,7 @@ import { Card } from '@/components/ui/card';
 import { ConfirmHost } from '@/components/ui/confirm-host';
 import { IconTile } from '@/components/ui/icon';
 import { Screen } from '@/components/ui/screen';
-import { Spacing } from '@/constants/theme';
+import { Fonts, Spacing } from '@/constants/theme';
 import { AuthProvider, useAuth } from '@/context/auth-context';
 import { ChildProvider } from '@/context/child-context';
 import { SettingsProvider, useSettings } from '@/context/settings-context';
@@ -58,7 +63,15 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-  const { isLoading, user, connectionError } = useAuth();
+  const { isLoading: authLoading, user, connectionError } = useAuth();
+  const [fontsLoaded, fontError] = useFonts({
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_500Medium,
+    PlusJakartaSans_600SemiBold,
+    PlusJakartaSans_700Bold,
+  });
+  // A font that fails to load falls back to the system one; it never blocks the app.
+  const isLoading = authLoading || (!fontsLoaded && !fontError);
   const { settings } = useSettings();
   const mode = useColorMode();
   const theme = useTheme();
@@ -105,7 +118,7 @@ function RootNavigator() {
           headerShadowVisible: false,
           headerTintColor: theme.primary,
           headerStyle: { backgroundColor: theme.background },
-          headerTitleStyle: { color: theme.text },
+          headerTitleStyle: { color: theme.text, fontFamily: Fonts.semibold },
           // Every screen (including loading states) sits on the theme color, never the default white.
           contentStyle: { backgroundColor: theme.background },
           // "Reduce Animations" in Settings turns off slide/fade transitions.
@@ -131,6 +144,7 @@ function RootNavigator() {
 
         <Stack.Protected guard={isTeacher}>
           <Stack.Screen name="teacher/index" options={{ headerShown: false }} />
+          <Stack.Screen name="teacher/notifications" options={{ title: 'Notifications' }} />
           <Stack.Screen name="teacher/lesson/[id]" options={{ title: 'Lesson' }} />
           <Stack.Screen name="teacher/activity/[id]" options={{ title: 'Activity' }} />
           <Stack.Screen name="teacher/student/[id]" options={{ title: 'Student' }} />

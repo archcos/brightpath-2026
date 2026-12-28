@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Fonts, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export type BadgeTone = 'danger' | 'warning' | 'success' | 'info' | 'neutral' | 'primary';
@@ -19,7 +19,7 @@ export function Badge({ label, tone = 'neutral' }: { label: string; tone?: Badge
 
   return (
     <View style={[styles.badge, { backgroundColor: colors[0] }]}>
-      <ThemedText type="caption" style={{ color: colors[1], fontWeight: 600 }}>
+      <ThemedText type="caption" style={{ color: colors[1], fontFamily: Fonts.semibold }}>
         {label}
       </ThemedText>
     </View>

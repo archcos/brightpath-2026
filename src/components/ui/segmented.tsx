@@ -49,7 +49,7 @@ export function Segmented<T extends string>({ options, value, onChange }: Segmen
 const styles = StyleSheet.create({
   track: {
     flexDirection: 'row',
-    borderRadius: Radius.pill,
+    borderRadius: Radius.md,
     borderWidth: StyleSheet.hairlineWidth,
     padding: 4,
     gap: 3,
@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     minHeight: 40,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.sm,
     paddingHorizontal: Spacing.one,
     alignItems: 'center',
     justifyContent: 'center',

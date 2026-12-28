@@ -96,7 +96,7 @@ function UserEditor({ data }: { data: AdminUserDetail }) {
     <Screen>
       <Stack.Screen options={{ title: user.displayName }} />
       <Card style={styles.header}>
-        <Avatar emoji={user.avatar} size={64} />
+        <Avatar person={user} size={56} />
         <View style={styles.flex}>
           <ThemedText type="heading">{user.displayName}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary" selectable>
@@ -186,7 +186,7 @@ function UserEditor({ data }: { data: AdminUserDetail }) {
                         styles.pill,
                         { borderColor: on ? sub.color : theme.border, backgroundColor: on ? `${sub.color}22` : 'transparent' },
                       ]}>
-                      <ThemedText type="caption" style={{ color: on ? sub.color : theme.textSecondary, fontWeight: 700 }}>
+                      <ThemedText type="caption" style={{ color: on ? theme.text : theme.textSecondary }}>
                         {on ? '✓ ' : ''}
                         {sub.name}
                       </ThemedText>

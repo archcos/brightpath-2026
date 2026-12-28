@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { NotificationBell } from '@/components/notification-bell';
 import { PendantStatus } from '@/components/pendant-status';
 import { StaffHeader } from '@/components/staff-header';
 import { StudentCard } from '@/components/student-card';
@@ -24,7 +25,6 @@ import {
   useAttachRecording,
   useCanAddPendantKeys,
   useNewTeacherPendantKey,
-  useReadTeacherNotification,
   useTeacherActivities,
   useTeacherClasses,
   useTeacherLessons,
@@ -42,7 +42,6 @@ import { classKey as keyOf, classOptions, currentSchoolYear, schoolYears } from 
 import type { TeacherLesson } from '@/types/api';
 import { confirmAction } from '@/utils/confirm';
 import { ACTIVITY_TYPE_LABEL, formatLongDate, formatMonthDay, formatTime, plural } from '@/utils/format';
-import { notificationHref } from '@/utils/notification-link';
 
 function lessonBadge(l: TeacherLesson) {
   if (l.archived) return <Badge label="Archived" tone="warning" />;
@@ -68,10 +67,10 @@ export default function TeacherHome() {
   // One page number for the list on screen; it goes back to 1 when the tab, year or class changes.
   const [page, setPage] = useState(1);
   const pendant = useTeacherPendant();
-  const notifications = useTeacherNotifications();
+  const notifications = useTeacherNotifications(1);
   const recordings = useTeacherRecordings();
-  const readNotification = useReadTeacherNotification();
   const attach = useAttachRecording();
+  const [showAllRecordings, setShowAllRecordings] = useState(false);
   const refreshing =
     classes.isRefetching || lessons.isRefetching || pendant.isRefetching || notifications.isRefetching;
   // Classes, lessons, notifications and recordings; the paged lists are refetched with them below.
@@ -128,14 +127,18 @@ export default function TeacherHome() {
   // "New" buttons start on the class being viewed, when the teacher can still post to it.
   const presetClass = classKey && current.some((c) => keyOf(c) === classKey) ? classKey : undefined;
   const presetSection = presetClass?.split(':')[0];
-  const unread = notifications.data?.filter((n) => !n.read) ?? [];
+  const waiting = recordings.data ?? [];
   const lessonOptions = (lessons.data ?? [])
     .filter((l) => !l.archived)
     .map((l) => ({ value: String(l.id), label: l.title, description: `${formatLongDate(l.startsAt)} • ${formatTime(l.startsAt)}` }));
 
   return (
-    <Screen tab refreshing={refreshing} onRefresh={refresh} hero={<StaffHeader eyebrow={user?.school?.name} />}>
-
+    <Screen tab refreshing={refreshing} onRefresh={refresh} hero={
+        <StaffHeader
+          eyebrow={user?.school?.name}
+          action={<NotificationBell unread={notifications.data?.unread ?? 0} href="/teacher/notifications" />}
+        />
+      }>
       {pendant.data ? (
         <Card>
           <PendantStatus pendant={pendant.data} heading="My pendant" />
@@ -147,26 +150,7 @@ export default function TeacherHome() {
         </Card>
       ) : null}
 
-      {unread.map((n) => (
-        <Card
-          key={n.id}
-          tone="warningSoft"
-          onPress={() => {
-            readNotification.mutate(n.id);
-            const href = notificationHref(n.link);
-            if (href) router.push(href);
-          }}
-          accessibilityLabel={`${n.title}. ${n.body}`}
-          style={styles.row}>
-          <IconTile icon="bell" tone="warning" />
-          <View style={styles.flex}>
-            <ThemedText type="smallBold">{n.title}</ThemedText>
-            <ThemedText type="caption">{n.body}</ThemedText>
-          </View>
-        </Card>
-      ))}
-
-      {recordings.data?.map((r) => (
+      {(showAllRecordings ? waiting : waiting.slice(0, 1)).map((r) => (
         <Card key={r.id} tone="primarySoft">
           <ListRow
             icon="mic"
@@ -188,6 +172,15 @@ export default function TeacherHome() {
           )}
         </Card>
       ))}
+
+      {waiting.length > 1 && (
+        <Button
+          small
+          variant="ghost"
+          label={showAllRecordings ? 'Show fewer recordings' : `${plural(waiting.length - 1, 'more recording')} to match`}
+          onPress={() => setShowAllRecordings((s) => !s)}
+        />
+      )}
 
       <Section title="My classes">
         {classes.isLoading ? (

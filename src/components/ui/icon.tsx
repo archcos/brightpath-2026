@@ -69,7 +69,7 @@ export function Icon({ name, size = 22, color = 'text' }: { name: IconName; size
 
 export type Tone = 'primary' | 'info' | 'success' | 'warning' | 'danger';
 
-/** An icon on a rounded, colored square. Pass `background` for colors outside the theme (subjects). */
+/** An icon on a softly tinted square, or on solid `background` for colors outside the theme (subjects). */
 export function IconTile({
   icon,
   tone = 'primary',
@@ -84,8 +84,8 @@ export function IconTile({
   const theme = useTheme();
   return (
     <View
-      style={[styles.tile, { width: size, height: size, borderRadius: size * 0.32, backgroundColor: background ?? theme[tone] }]}>
-      <Icon name={icon} size={Math.round(size * 0.55)} color={background ? 'onHero' : 'onPrimary'} />
+      style={[styles.tile, { width: size, height: size, borderRadius: size * 0.28, backgroundColor: background ?? `${theme[tone]}1F` }]}>
+      <Icon name={icon} size={Math.round(size * 0.5)} color={background ? 'onHero' : tone} />
     </View>
   );
 }

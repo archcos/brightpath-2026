@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Icon } from '@/components/ui/icon';
-import { Radius, Spacing } from '@/constants/theme';
+import { Icon, type IconName } from '@/components/ui/icon';
+import { Fonts, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 const LINE = 22;
@@ -12,6 +12,7 @@ const linesHeight = (lines: number) => lines * LINE + PAD * 2;
 
 type Props = TextInputProps & {
   label: string;
+  icon?: IconName;
   error?: string;
   /**
    * One paragraph that wraps onto more lines as you type, so long text stays readable.
@@ -24,9 +25,10 @@ type Props = TextInputProps & {
   maxLines?: number;
 };
 
-export function TextField({ label, error, secureTextEntry, wrap, minLines, maxLines, ...props }: Props) {
+export function TextField({ label, icon, error, secureTextEntry, wrap, minLines, maxLines, ...props }: Props) {
   const theme = useTheme();
   const [hidden, setHidden] = useState(true);
+  const [focused, setFocused] = useState(false);
   const [contentHeight, setContentHeight] = useState(0);
   const multiline = wrap || props.multiline;
   const minHeight = linesHeight(minLines ?? (wrap ? 1 : 4));
@@ -48,9 +50,14 @@ export function TextField({ label, error, secureTextEntry, wrap, minLines, maxLi
           styles.box,
           {
             backgroundColor: readOnly ? 'transparent' : theme.backgroundElement,
-            borderColor: error ? theme.danger : theme.border,
+            borderColor: error ? theme.danger : focused ? theme.primary : theme.border,
           },
         ]}>
+        {icon && (
+          <View style={styles.icon}>
+            <Icon name={icon} size={20} color="textSecondary" />
+          </View>
+        )}
         <TextInput
           placeholderTextColor={theme.textSecondary}
           accessibilityLabel={label}
@@ -61,6 +68,14 @@ export function TextField({ label, error, secureTextEntry, wrap, minLines, maxLi
             { color: theme.text },
           ]}
           {...props}
+          onFocus={(e) => {
+            setFocused(true);
+            props.onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            props.onBlur?.(e);
+          }}
           placeholder={readOnly ? '—' : props.placeholder}
           multiline={multiline}
           scrollEnabled={multiline ? true : props.scrollEnabled}
@@ -98,7 +113,9 @@ const styles = StyleSheet.create({
   box: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: Radius.md },
   // minWidth 0: on web an <input> otherwise keeps its intrinsic ~200px width, so side-by-side fields
   // (e.g. Date / Start time / Minutes) overflow narrow screens and the whole form scrolls sideways.
-  input: { flex: 1, minWidth: 0, minHeight: 48, paddingHorizontal: Spacing.three, fontSize: 16 },
+  // Zero-width solid outline ('auto' ignores the width): the whole box is outlined on focus instead of the browser's ring around the text.
+  input: { outlineStyle: 'solid', outlineWidth: 0, flex: 1, minWidth: 0, minHeight: 48, paddingHorizontal: Spacing.three, fontFamily: Fonts.regular, fontSize: 16 },
   multiline: { paddingTop: PAD, paddingBottom: PAD, lineHeight: LINE, textAlignVertical: 'top' },
+  icon: { paddingLeft: Spacing.three },
   eye: { paddingHorizontal: Spacing.three, minHeight: 48, justifyContent: 'center' },
 });

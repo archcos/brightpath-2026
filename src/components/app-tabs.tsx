@@ -1,5 +1,6 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 
+import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 const TABS = [
@@ -18,7 +19,7 @@ export default function AppTabs() {
       backgroundColor={theme.backgroundElement}
       indicatorColor={theme.primarySoft}
       tintColor={theme.primary}
-      labelStyle={{ selected: { color: theme.primary } }}>
+      labelStyle={{ default: { fontFamily: Fonts.medium }, selected: { fontFamily: Fonts.semibold, color: theme.primary } }}>
       {TABS.map((tab) => (
         <NativeTabs.Trigger key={tab.name} name={tab.name}>
           <NativeTabs.Trigger.Label>{tab.label}</NativeTabs.Trigger.Label>

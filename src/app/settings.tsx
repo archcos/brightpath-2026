@@ -33,7 +33,7 @@ export default function SettingsScreen() {
       {user && (
         <Card>
           <ListRow
-            avatar={user.avatar}
+            person={user}
             title={user.displayName}
             subtitle={`${user.email}\n${ROLE_LABEL[user.role]}${user.school ? ` • ${user.school.name}` : ''}`}
           />

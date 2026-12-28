@@ -21,7 +21,7 @@ export function StudentCard({ student: s, onPress, children }: PropsWithChildren
         accessibilityLabel={`Open ${s.fullName}, ${plural(s.parents, 'parent')} connected`}
         style={({ pressed }) => [styles.open, pressed && styles.pressed]}>
         <View style={styles.row}>
-          <Avatar emoji={s.avatar} />
+          <Avatar person={s} />
           <View style={styles.flex}>
             <ThemedText type="smallBold">{s.fullName}</ThemedText>
             <ThemedText type="caption" themeColor="textSecondary">

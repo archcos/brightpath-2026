@@ -64,7 +64,7 @@ function UserEditor({ data }: { data: SuperUserDetail }) {
     <Screen>
       <Stack.Screen options={{ title: user.displayName }} />
       <Card style={styles.header}>
-        <Avatar emoji={user.avatar} size={64} />
+        <Avatar person={user} size={56} />
         <View style={styles.flex}>
           <ThemedText type="heading">{user.displayName}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary" selectable>

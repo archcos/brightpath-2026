@@ -93,7 +93,7 @@ export function StudentRosterDetail({ kind, id }: { kind: RosterKind; id: number
     <Screen>
       <Stack.Screen options={{ title: student.fullName }} />
       <Card>
-        <Avatar emoji={student.avatar} size={64} />
+        <Avatar person={student} size={56} />
         <ThemedText type="heading">{student.fullName}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {sectionName(student.section.grade, student.section.name)} • {student.section.schoolYear}

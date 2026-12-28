@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { IconTile, type IconName, type Tone } from '@/components/ui/icon';
-import { Radius, Spacing } from '@/constants/theme';
+import { CardShadow, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type StatTileProps = {
@@ -15,7 +15,7 @@ type StatTileProps = {
   selected?: boolean;
 };
 
-/** A colorful number that opens or filters the matching list. */
+/** A number that opens or filters the matching list. */
 export function StatTile({ icon, value, label, tone, onPress, selected }: StatTileProps) {
   const theme = useTheme();
   return (
@@ -26,7 +26,7 @@ export function StatTile({ icon, value, label, tone, onPress, selected }: StatTi
       accessibilityState={{ selected }}
       style={({ pressed }) => [
         styles.tile,
-        { backgroundColor: theme[`${tone}Soft`], borderColor: selected ? theme[tone] : 'transparent' },
+        { backgroundColor: theme.backgroundElement, borderColor: selected ? theme[tone] : theme.border },
         pressed && styles.pressed,
       ]}>
       <View style={styles.top}>
@@ -46,7 +46,7 @@ export function StatGrid({ children }: { children: React.ReactNode }) {
 
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', gap: Spacing.two },
-  tile: { flex: 1, minWidth: 0, gap: Spacing.two, padding: Spacing.two + Spacing.one, borderRadius: Radius.lg, borderWidth: 2 },
+  tile: { flex: 1, minWidth: 0, gap: Spacing.two, padding: Spacing.two + Spacing.one, borderRadius: Radius.lg, borderWidth: 1, boxShadow: CardShadow },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   pressed: { transform: [{ scale: 0.97 }] },
 });

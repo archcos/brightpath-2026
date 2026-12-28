@@ -9,15 +9,15 @@ import { Spacing } from '@/constants/theme';
 type ListRowProps = {
   icon?: IconName;
   tone?: Tone;
-  /** An emoji avatar instead of an icon. */
-  avatar?: string;
+  /** Someone's initials instead of an icon. */
+  person?: { firstName: string; lastName: string };
   title: string;
   subtitle?: string;
   right?: ReactNode;
   onPress?: () => void;
 };
 
-export function ListRow({ icon, tone, avatar, title, subtitle, right, onPress }: ListRowProps) {
+export function ListRow({ icon, tone, person, title, subtitle, right, onPress }: ListRowProps) {
   return (
     <Pressable
       onPress={onPress}
@@ -25,7 +25,7 @@ export function ListRow({ icon, tone, avatar, title, subtitle, right, onPress }:
       accessibilityRole={onPress ? 'button' : undefined}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       {icon && <IconTile icon={icon} tone={tone} size={38} />}
-      {avatar && <Avatar emoji={avatar} />}
+      {person && <Avatar person={person} />}
       <View style={styles.text}>
         <ThemedText type="smallBold">{title}</ThemedText>
         {subtitle && (

@@ -202,7 +202,8 @@ export type NotificationType =
 
 export type AppNotification = {
   id: number;
-  type: NotificationType;
+  /** `summary_review` goes to teachers only, so it isn't a parent preference. */
+  type: NotificationType | 'summary_review';
   title: string;
   body: string;
   link: string | null;
@@ -252,17 +253,6 @@ export type TeacherLessonDetail = TeacherLesson & {
   tryTogether: string | null;
   keyPoints: { emoji: string; text: string }[];
   words: string[];
-};
-
-/** A teacher's in-app notification, e.g. a reminder to review an AI summary before it is published. */
-export type TeacherNotification = {
-  id: number;
-  type: 'summary_review';
-  title: string;
-  body: string;
-  link: string | null;
-  createdAt: string;
-  read: boolean;
 };
 
 /** A pendant recording that needs the teacher: no lesson matched its time, or processing failed. */
