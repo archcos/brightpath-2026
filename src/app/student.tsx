@@ -106,7 +106,7 @@ export default function StudentModeScreen() {
           </Section>
 
           <Card>
-            <ListRow icon="bookmarked" tone="warning" title="Saved" onPress={() => router.push('/saved')} />
+            <ListRow icon="bookmarked" title="Saved" onPress={() => router.push('/saved')} />
           </Card>
         </>
       )}

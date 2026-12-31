@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Icon, type IconName } from '@/components/ui/icon';
-import { CardShadow, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 const TABS = [
@@ -41,8 +41,8 @@ function TabButton({ children, isFocused, icon, label, ...props }: TabTriggerSlo
       {...props}
       accessibilityLabel={label}
       accessibilityState={{ selected: !!isFocused }}
-      style={[styles.tab, isFocused && { backgroundColor: theme.primarySoft }]}>
-      <Icon name={icon} color={isFocused ? 'primary' : 'textSecondary'} />
+      style={styles.tab}>
+      <Icon name={icon} size={24} color={isFocused ? 'primary' : 'textSecondary'} accent={isFocused} />
       <ThemedText type="caption" style={{ color: isFocused ? theme.primary : theme.textSecondary }}>
         {children}
       </ThemedText>
@@ -53,31 +53,23 @@ function TabButton({ children, isFocused, icon, label, ...props }: TabTriggerSlo
 function BottomBar(props: TabListProps) {
   const theme = useTheme();
   return (
-    <View {...props} style={styles.container}>
-      <View style={[styles.bar, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
-        {props.children}
-      </View>
+    <View {...props} style={[styles.bar, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
+      {props.children}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  // Attached to the bottom edge, like the phone's own tab bar.
+  bar: {
     position: 'absolute',
     bottom: 0,
     width: '100%',
-    padding: Spacing.three,
-    alignItems: 'center',
-  },
-  bar: {
     flexDirection: 'row',
-    width: '100%',
-    maxWidth: MaxContentWidth / 1.5,
-    borderRadius: Radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    boxShadow: CardShadow,
-    padding: Spacing.one,
-    justifyContent: 'space-between',
+    justifyContent: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
   },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: Spacing.two, borderRadius: Radius.md, gap: Spacing.half },
+  tab: { flex: 1, maxWidth: 120, alignItems: 'center', paddingVertical: Spacing.two, gap: Spacing.half },
 });

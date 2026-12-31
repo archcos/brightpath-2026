@@ -13,6 +13,7 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 
 import { BottomTabInset, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -103,7 +104,7 @@ export function Screen({ children, tab, hero, refreshing = false, onRefresh, foo
           }>
           {hero && (
             <View style={[styles.hero, { backgroundColor: theme.hero, paddingTop: insets.top + Spacing.three }]}>
-              <View style={[styles.circle, styles.circleBig, { backgroundColor: theme.cyan }]} />
+              <HeroPath />
               <View style={styles.heroInner}>{hero}</View>
             </View>
           )}
@@ -112,6 +113,20 @@ export function Screen({ children, tab, hero, refreshing = false, onRefresh, foo
       </KeyboardAvoidingView>
       {hero && <HeroStatusBar />}
       {footer}
+    </View>
+  );
+}
+
+/** Decorative: the "path" of BrightPath, winding across the corner of the band. */
+function HeroPath() {
+  const theme = useTheme();
+  const road = 'M20 150C70 150 60 96 120 96S180 30 260 30';
+  return (
+    <View aria-hidden style={styles.path}>
+      <Svg width={240} height={150} viewBox="0 0 240 150" fill="none">
+        <Path d={road} stroke={theme.onHero} strokeOpacity={0.09} strokeWidth={34} />
+        <Path d={road} stroke={theme.sun} strokeOpacity={0.55} strokeWidth={2.5} strokeDasharray="9 11" strokeLinecap="round" />
+      </Svg>
     </View>
   );
 }
@@ -142,7 +157,6 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: Radius.lg,
   },
   heroInner: { width: '100%', maxWidth: MaxContentWidth + Spacing.three * 2, paddingHorizontal: Spacing.three, gap: Spacing.three },
-  circle: { position: 'absolute', borderRadius: Radius.pill, pointerEvents: 'none' },
-  circleBig: { width: 220, height: 220, top: -110, right: -60, opacity: 0.16 },
+  path: { position: 'absolute', right: 0, bottom: 0, pointerEvents: 'none' },
   statusStrip: { position: 'absolute', top: 0, left: 0, right: 0 },
 });

@@ -4,8 +4,8 @@ import type { Subject } from '@/types/api';
 const ICON: Record<string, IconName> = {
   Mathematics: 'function',
   Science: 'science',
-  English: 'book',
-  Filipino: 'speech',
+  English: 'letters',
+  Filipino: 'sun',
   'Araling Panlipunan': 'map',
   MAPEH: 'palette',
   GMRC: 'heart',

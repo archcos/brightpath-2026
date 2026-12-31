@@ -8,7 +8,7 @@ import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Icon, type IconName, type Tone } from '@/components/ui/icon';
+import { Icon, type IconName } from '@/components/ui/icon';
 import { ListRow } from '@/components/ui/list-row';
 import { Screen } from '@/components/ui/screen';
 import { Section } from '@/components/ui/section';
@@ -30,12 +30,12 @@ export default function ProfileScreen() {
     if (await confirmDestructive('Sign out?', 'You will need your password to sign back in.', 'Sign out')) await signOut();
   };
 
-  const menu: { icon: IconName; tone: Tone; title: string; subtitle?: string; href: Href }[] = [
-    { icon: 'chart', tone: 'primary', title: 'Weekly summary', href: '/weekly' },
-    { icon: 'bookmarked', tone: 'warning', title: 'Saved', href: '/saved' },
-    { icon: 'child', tone: 'success', title: 'Student mode', subtitle: 'Hand the phone to your child', href: '/student' },
-    { icon: 'bell', tone: 'danger', title: 'Notifications', href: '/notification-settings' },
-    { icon: 'gear', tone: 'info', title: 'Settings', href: '/settings' },
+  const menu: { icon: IconName; title: string; subtitle?: string; href: Href }[] = [
+    { icon: 'chart', title: 'Weekly summary', href: '/weekly' },
+    { icon: 'bookmarked', title: 'Saved', href: '/saved' },
+    { icon: 'child', title: 'Student mode', subtitle: 'Hand the phone to your child', href: '/student' },
+    { icon: 'bell', title: 'Notifications', href: '/notification-settings' },
+    { icon: 'gear', title: 'Settings', href: '/settings' },
   ];
 
   return (
@@ -112,7 +112,6 @@ export default function ProfileScreen() {
           <ListRow
             key={m.title}
             icon={m.icon}
-            tone={m.tone}
             title={m.title}
             subtitle={m.subtitle}
             onPress={() => router.push(m.href)}

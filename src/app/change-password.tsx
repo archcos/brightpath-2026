@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { EMPTY_PASSWORD, isPasswordReady, NewPasswordFields } from '@/components/new-password-fields';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -17,9 +18,9 @@ const leave = () => (router.canGoBack() ? router.back() : router.replace('/setti
 
 export default function ChangePasswordScreen() {
   const [current, setCurrent] = useState('');
-  const [password, setPassword] = useState('');
-  const change = useMutation({ mutationFn: () => meApi.changePassword(current, password) });
-  const ready = !!current && password.length >= 8 && !change.isPending;
+  const [password, setPassword] = useState(EMPTY_PASSWORD);
+  const change = useMutation({ mutationFn: () => meApi.changePassword(current, password.password) });
+  const ready = !!current && isPasswordReady(password) && !change.isPending;
 
   if (change.isSuccess) {
     return (
@@ -49,19 +50,9 @@ export default function ChangePasswordScreen() {
           autoComplete="current-password"
           textContentType="password"
         />
-        <TextField
-          label="New password"
-          icon="key"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          maxLength={72}
-          autoComplete="new-password"
-          textContentType="newPassword"
-          onSubmitEditing={() => ready && change.mutate()}
-        />
+        <NewPasswordFields label="New password" value={password} onChange={setPassword} onSubmit={() => ready && change.mutate()} />
         <ThemedText type="caption" themeColor="textSecondary">
-          At least 8 characters. Your other devices will be signed out.
+          Your other devices will be signed out.
         </ThemedText>
         {change.error && (
           <ThemedText type="small" themeColor="danger" accessibilityLiveRegion="polite">

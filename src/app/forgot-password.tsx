@@ -2,6 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { EMPTY_PASSWORD, isPasswordReady, NewPasswordFields } from '@/components/new-password-fields';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -24,7 +25,7 @@ export default function ForgotPasswordScreen() {
   const [login, setLogin] = useState(params.login ?? '');
   const [step, setStep] = useState<'login' | 'code' | 'password'>('login');
   const [code, setCode] = useState('');
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState(EMPTY_PASSWORD);
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(false);
   const [resendIn, setResendIn] = useState(0);
@@ -69,13 +70,13 @@ export default function ForgotPasswordScreen() {
     });
   };
 
-  const canReset = password.length >= 8 && !loading;
+  const canReset = isPasswordReady(password) && !loading;
   // Signing in swaps this screen for the home screen (root layout guards).
   const reset = () => {
     if (!canReset) return;
     void run(async () => {
-      await authApi.resetPassword(login.trim(), code.trim(), password);
-      await signIn(login.trim(), password);
+      await authApi.resetPassword(login.trim(), code.trim(), password.password);
+      await signIn(login.trim(), password.password);
     });
   };
 
@@ -125,19 +126,9 @@ export default function ForgotPasswordScreen() {
             <ThemedText themeColor="textSecondary" accessibilityLiveRegion="polite">
               Choose a new password.
             </ThemedText>
-            <TextField
-              label="New password"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              autoComplete="new-password"
-              textContentType="newPassword"
-              maxLength={72}
-              returnKeyType="go"
-              onSubmitEditing={reset}
-            />
+            <NewPasswordFields label="New password" value={password} onChange={setPassword} onSubmit={reset} />
             <ThemedText type="caption" themeColor="textSecondary">
-              At least 8 characters. Other devices will be signed out.
+              Other devices will be signed out.
             </ThemedText>
           </>
         )}

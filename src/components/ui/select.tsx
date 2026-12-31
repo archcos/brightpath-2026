@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { Icon } from '@/components/ui/icon';
 import { Popup } from '@/components/ui/popup';
 import { SearchField } from '@/components/ui/search-field';
 import { Radius, Spacing } from '@/constants/theme';
@@ -82,7 +83,7 @@ export function Select<T extends string>({
           numberOfLines={compact ? 1 : 2}>
           {selected?.label ?? placeholder}
         </ThemedText>
-        {!disabled && <ThemedText themeColor="textSecondary">▾</ThemedText>}
+        {!disabled && <Icon name="chevronDown" size={18} color="textSecondary" />}
       </Pressable>
 
       <Popup visible={open} onClose={close} style={searchable && styles.tall}>

@@ -28,7 +28,7 @@ export function ErrorState({ error, onRetry }: { error: Error | null; onRetry?: 
   );
 }
 
-export function EmptyState({ title, message, icon = 'sparkles' }: { title: string; message?: string; icon?: IconName }) {
+export function EmptyState({ title, message, icon = 'lessons' }: { title: string; message?: string; icon?: IconName }) {
   return (
     <View style={styles.center}>
       <IconTile icon={icon} size={56} />

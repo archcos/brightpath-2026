@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { EMPTY_NAME, isNameComplete, NameFields, toPersonName } from '@/components/name-fields';
+import { EMPTY_PASSWORD, isPasswordReady, NewPasswordFields } from '@/components/new-password-fields';
 import { SexField } from '@/components/sex-field';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -26,7 +27,7 @@ export default function SuperNewUserScreen() {
   const [sex, setSex] = useState<Sex | ''>('');
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState(EMPTY_PASSWORD);
   const [error, setError] = useState<string>();
   const needsSchool = role === 'admin' || role === 'teacher';
   const usernameValid = USERNAME.test(username.trim().toLowerCase());
@@ -40,7 +41,7 @@ export default function SuperNewUserScreen() {
         sex: sex as Sex,
         email: email.trim(),
         username: username.trim().toLowerCase(),
-        password,
+        password: password.password,
         schoolId: needsSchool ? Number(schoolId) : undefined,
       });
       router.replace({ pathname: '/super/user/[id]', params: { id: String(user.id) } });
@@ -85,14 +86,7 @@ export default function SuperNewUserScreen() {
         maxLength={30}
         error={username && !usernameValid ? '3–30 letters, numbers, dots or underscores' : undefined}
       />
-      <TextField
-        label="Temporary password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        autoComplete="new-password"
-        error={password && password.length < 8 ? 'At least 8 characters' : undefined}
-      />
+      <NewPasswordFields label="Temporary password" value={password} onChange={setPassword} />
       <ThemedText type="caption" themeColor="textSecondary">
         School admins start with all permissions. You can change them next.
       </ThemedText>
@@ -105,7 +99,7 @@ export default function SuperNewUserScreen() {
         label="Create account"
         onPress={submit}
         loading={create.isPending}
-        disabled={!isNameComplete(name) || !sex || !email.trim() || !usernameValid || password.length < 8 || (needsSchool && !schoolId)}
+        disabled={!isNameComplete(name) || !sex || !email.trim() || !usernameValid || !isPasswordReady(password) || (needsSchool && !schoolId)}
       />
     </Screen>
   );

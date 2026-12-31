@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { EMPTY_NAME, isNameComplete, NameFields, toPersonName } from '@/components/name-fields';
+import { EMPTY_PASSWORD, isPasswordReady, NewPasswordFields } from '@/components/new-password-fields';
 import { SexField } from '@/components/sex-field';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -42,12 +43,11 @@ export default function SignUpScreen() {
   const [sex, setSex] = useState<Sex | ''>('');
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState(EMPTY_PASSWORD);
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(false);
 
   const needsSchool = accountType !== 'parent';
-  const passwordError = password && password.length < 8 ? 'At least 8 characters' : undefined;
   const usernameError =
     username && !USERNAME.test(username.trim().toLowerCase()) ? '3–30 letters, numbers, dots or underscores' : undefined;
   const emailError = email.trim() && !EMAIL.test(email.trim()) ? 'Enter a valid email address' : undefined;
@@ -56,7 +56,7 @@ export default function SignUpScreen() {
     !!sex &&
     EMAIL.test(email.trim()) &&
     USERNAME.test(username.trim().toLowerCase()) &&
-    password.length >= 8 &&
+    isPasswordReady(password) &&
     (!needsSchool || !!schoolId) &&
     !loading;
 
@@ -70,7 +70,7 @@ export default function SignUpScreen() {
         sex: sex as Sex,
         email: email.trim(),
         username: username.trim().toLowerCase(),
-        password,
+        password: password.password,
         accountType,
         schoolId: needsSchool ? Number(schoolId) : undefined,
       });
@@ -127,19 +127,7 @@ export default function SignUpScreen() {
           maxLength={30}
           error={usernameError}
         />
-        <TextField
-          label="Password"
-          placeholder="At least 8 characters"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          autoComplete="new-password"
-          textContentType="newPassword"
-          maxLength={72}
-          error={passwordError}
-          returnKeyType="go"
-          onSubmitEditing={submit}
-        />
+        <NewPasswordFields value={password} onChange={setPassword} onSubmit={submit} />
         {error && (
           <ThemedText type="small" themeColor="danger" accessibilityLiveRegion="polite">
             {error}

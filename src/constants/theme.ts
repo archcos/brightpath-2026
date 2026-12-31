@@ -31,6 +31,8 @@ export const Colors = {
     cyan: '#22C3EE',
     sun: '#F7E23B',
     onSun: '#12142B',
+    // Printed behind icon outlines. Darker in dark mode, so the light outlines stay readable on it.
+    iconAccent: '#F7E23B',
   },
   dark: {
     text: '#EDEFFA',
@@ -58,6 +60,8 @@ export const Colors = {
     cyan: '#22C3EE',
     sun: '#F7E23B',
     onSun: '#12142B',
+    // Printed behind icon outlines. Darker in dark mode, so the light outlines stay readable on it.
+    iconAccent: '#75640F',
   },
 } as const;
 
@@ -96,7 +100,7 @@ export const Radius = { sm: 8, md: 12, lg: 18, pill: 999 } as const;
 
 export const CardShadow = '0 1px 2px rgba(18,20,43,0.05)';
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80, web: 96 }) ?? 0;
+export const BottomTabInset = Platform.select({ ios: 50, android: 80, web: 64 }) ?? 0;
 /** Keeps header buttons off the screen edge; the native headers already add their own margin. */
 export const HeaderActionInset = Platform.select({ web: 16, default: 0 });
 export const MaxContentWidth = 800;

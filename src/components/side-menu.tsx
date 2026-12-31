@@ -123,12 +123,11 @@ export function SideMenu() {
 
             <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
               <ListRow icon="person" title="My profile" onPress={go('/edit-profile')} />
-              <ListRow icon="lock" tone="success" title="Change password" onPress={go('/change-password')} />
-              <ListRow icon="gear" tone="info" title="Settings" onPress={go('/settings')} />
+              <ListRow icon="lock" title="Change password" onPress={go('/change-password')} />
+              <ListRow icon="gear" title="Settings" onPress={go('/settings')} />
               <View style={[styles.line, { backgroundColor: theme.border }]} />
               <ListRow
                 icon="moon"
-                tone="warning"
                 title="Dark mode"
                 right={
                   <Switch

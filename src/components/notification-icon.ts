@@ -11,5 +11,5 @@ export const NOTIFICATION_ICON: Record<AppNotification['type'], { icon: IconName
   school_event: { icon: 'party', tone: 'warning' },
   assignment_completed: { icon: 'check', tone: 'success' },
   weekly_summary: { icon: 'chart', tone: 'primary' },
-  summary_review: { icon: 'sparkles', tone: 'info' },
+  summary_review: { icon: 'edit', tone: 'info' },
 };

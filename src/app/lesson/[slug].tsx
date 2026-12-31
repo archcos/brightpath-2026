@@ -74,7 +74,7 @@ export default function LessonScreen() {
       ) : (
         <>
           <Card>
-            <Heading icon="sparkles" title="What they learned" />
+            <Heading icon="lessons" title="What they learned" />
             <ThemedText>{lesson.summary}</ThemedText>
           </Card>
 
@@ -82,7 +82,11 @@ export default function LessonScreen() {
             <Heading icon="check" title="Key points" />
             {lesson.keyPoints.map((p, i) => (
               <View key={i} style={styles.point}>
-                <ThemedText>{p.emoji}</ThemedText>
+                <View style={[styles.number, { backgroundColor: theme.sun }]}>
+                  <ThemedText type="caption" themeColor="onSun">
+                    {i + 1}
+                  </ThemedText>
+                </View>
                 <ThemedText style={styles.flex}>{p.text}</ThemedText>
               </View>
             ))}
@@ -207,5 +211,6 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   word: { borderRadius: Radius.pill, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   point: { flexDirection: 'row', gap: Spacing.two + Spacing.one, marginTop: Spacing.one },
+  number: { width: 24, height: 24, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
   activity: { gap: Spacing.two, paddingTop: Spacing.two },
 });

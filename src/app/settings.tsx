@@ -6,7 +6,7 @@ import { Linking, Platform, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import type { IconName, Tone } from '@/components/ui/icon';
+import type { IconName } from '@/components/ui/icon';
 import { ListRow } from '@/components/ui/list-row';
 import { Screen } from '@/components/ui/screen';
 import { Section } from '@/components/ui/section';
@@ -58,7 +58,7 @@ export default function SettingsScreen() {
 
       <Section title="Security">
         <Card>
-          <ListRow icon="lock" tone="success" title="Change password" onPress={() => router.push('/change-password')} />
+          <ListRow icon="lock" title="Change password" onPress={() => router.push('/change-password')} />
           <ListRow
             icon="devices"
             title="Sign out other devices"
@@ -77,10 +77,10 @@ export default function SettingsScreen() {
         <Section title="Notifications">
           <Card>
             {isParent && (
-              <ListRow icon="bell" tone="danger" title="What to notify me about" onPress={() => router.push('/notification-settings')} />
+              <ListRow icon="bell" title="What to notify me about" onPress={() => router.push('/notification-settings')} />
             )}
             {isPhone && (
-              <ListRow icon="gear" tone="info" title="Phone notification settings" onPress={() => Linking.openSettings()} />
+              <ListRow icon="gear" title="Phone notification settings" onPress={() => Linking.openSettings()} />
             )}
           </Card>
         </Section>
@@ -124,13 +124,12 @@ export default function SettingsScreen() {
             onChange={(v) => update({ highContrast: v })}
           />
           <SwitchRow
-            icon="sparkles"
-            tone="info"
+            icon="motion"
             title="Reduce animations"
             value={settings.reduceMotion}
             onChange={(v) => update({ reduceMotion: v })}
           />
-          <ListRow icon="reset" tone="warning" title="Reset settings" onPress={confirmReset} />
+          <ListRow icon="reset" title="Reset settings" onPress={confirmReset} />
         </Card>
       </Section>
 
@@ -142,11 +141,10 @@ export default function SettingsScreen() {
   );
 }
 
-function SwitchRow(props: { icon: IconName; tone?: Tone; title: string; value: boolean; onChange: (value: boolean) => void }) {
+function SwitchRow(props: { icon: IconName; title: string; value: boolean; onChange: (value: boolean) => void }) {
   return (
     <ListRow
       icon={props.icon}
-      tone={props.tone}
       title={props.title}
       right={
         <Switch

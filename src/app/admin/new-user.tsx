@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { EMPTY_NAME, isNameComplete, NameFields, toPersonName } from '@/components/name-fields';
+import { EMPTY_PASSWORD, isPasswordReady, NewPasswordFields } from '@/components/new-password-fields';
 import { SexField } from '@/components/sex-field';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -33,7 +34,7 @@ export default function NewUserScreen() {
   const [sex, setSex] = useState<Sex | ''>('');
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState(EMPTY_PASSWORD);
   const [error, setError] = useState<string>();
   const [createdParent, setCreatedParent] = useState<User>();
   const usernameValid = USERNAME.test(username.trim().toLowerCase());
@@ -47,7 +48,7 @@ export default function NewUserScreen() {
         sex: sex as Sex,
         email: email.trim(),
         username: username.trim().toLowerCase(),
-        password,
+        password: password.password,
       });
       if (created.role === 'teacher') {
         // Next step for a teacher is assigning classes.
@@ -107,14 +108,7 @@ export default function NewUserScreen() {
         maxLength={30}
         error={username && !usernameValid ? '3–30 letters, numbers, dots or underscores' : undefined}
       />
-      <TextField
-        label="Temporary password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        autoComplete="new-password"
-        error={password && password.length < 8 ? 'At least 8 characters' : undefined}
-      />
+      <NewPasswordFields label="Temporary password" value={password} onChange={setPassword} />
       <ThemedText type="caption" themeColor="textSecondary">
         Share this password with them privately.
       </ThemedText>
@@ -127,7 +121,7 @@ export default function NewUserScreen() {
         label="Create account"
         onPress={submit}
         loading={create.isPending}
-        disabled={!isNameComplete(name) || !sex || !email.trim() || !usernameValid || password.length < 8}
+        disabled={!isNameComplete(name) || !sex || !email.trim() || !usernameValid || !isPasswordReady(password)}
       />
     </Screen>
   );

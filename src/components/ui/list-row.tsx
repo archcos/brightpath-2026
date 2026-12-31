@@ -3,12 +3,11 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Avatar, type AvatarPerson } from '@/components/ui/avatar';
-import { Icon, IconTile, type IconName, type Tone } from '@/components/ui/icon';
+import { Icon, IconTile, type IconName } from '@/components/ui/icon';
 import { Spacing } from '@/constants/theme';
 
 type ListRowProps = {
   icon?: IconName;
-  tone?: Tone;
   /** Someone's initials instead of an icon. */
   person?: AvatarPerson;
   title: string;
@@ -17,14 +16,14 @@ type ListRowProps = {
   onPress?: () => void;
 };
 
-export function ListRow({ icon, tone, person, title, subtitle, right, onPress }: ListRowProps) {
+export function ListRow({ icon, person, title, subtitle, right, onPress }: ListRowProps) {
   return (
     <Pressable
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      {icon && <IconTile icon={icon} tone={tone} size={38} />}
+      {icon && <IconTile icon={icon} size={38} />}
       {person && <Avatar person={person} />}
       <View style={styles.text}>
         <ThemedText type="smallBold">{title}</ThemedText>
