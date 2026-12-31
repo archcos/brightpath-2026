@@ -9,6 +9,7 @@ import type {
   AppNotification,
   AuditEntry,
   AuditTargetType,
+  AvatarColor,
   CalendarEntry,
   Child,
   ChildProfile,
@@ -94,6 +95,13 @@ export const publicApi = {
 export const meApi = {
   get: () =>
     api<{ user: User; children: Child[]; teacher: TeacherProfile | null; permissions: Permissions | null }>('/me'),
+  /** Teachers get a 403 until an admin allows it (`user.canEditProfile`). */
+  updateProfile: (input: PersonName & { sex: Sex | null; avatarColor: AvatarColor | null }) =>
+    api<{ user: User }>('/me/profile', { method: 'PUT', json: input }),
+  /** Signs out every other device. */
+  changePassword: (currentPassword: string, password: string) =>
+    api<void>('/me/password', { method: 'POST', json: { currentPassword, password } }),
+  signOutOthers: () => api<void>('/me/sign-out-others', { method: 'POST' }),
   /** This device gets push notifications while the current session lasts. */
   pushToken: (token: string) => api<void>('/me/push-token', { method: 'PUT', json: { token } }),
   /** `code` is a one-time connection code ("ABCD-2345") from the child's teacher or school admin. */
@@ -224,7 +232,7 @@ export const adminApi = {
   user: (id: number) => api<AdminUserDetail>(`/admin/users/${id}`),
   createUser: (input: PersonName & { sex: Sex; email: string; username: string; password: string; role: 'parent' | 'teacher' }) =>
     api<{ user: User }>('/admin/users', { method: 'POST', json: input }),
-  updateUser: (id: number, patch: { role?: 'parent' | 'teacher'; status?: UserStatus }) =>
+  updateUser: (id: number, patch: { role?: 'parent' | 'teacher'; status?: UserStatus; canEditProfile?: boolean }) =>
     api<AdminUserDetail>(`/admin/users/${id}`, { method: 'PATCH', json: patch }),
   setAssignments: (id: number, assignments: { sectionId: number; subjectId: number }[]) =>
     api<AdminUserDetail>(`/admin/users/${id}/assignments`, { method: 'PUT', json: { assignments } }),
@@ -282,7 +290,7 @@ export const superApi = {
   user: (id: number) => api<SuperUserDetail>(`/super/users/${id}`),
   createUser: (input: PersonName & { sex: Sex; email: string; username: string; password: string; role: Role; schoolId?: number }) =>
     api<SuperUserDetail>('/super/users', { method: 'POST', json: input }),
-  updateUser: (id: number, patch: { role?: Role; status?: UserStatus; schoolId?: number | null }) =>
+  updateUser: (id: number, patch: { role?: Role; status?: UserStatus; schoolId?: number | null; canEditProfile?: boolean }) =>
     api<SuperUserDetail>(`/super/users/${id}`, { method: 'PATCH', json: patch }),
   setPermissions: (id: number, patch: Partial<Record<Permission, boolean>>) =>
     api<SuperUserDetail>(`/super/users/${id}/permissions`, { method: 'PUT', json: patch }),

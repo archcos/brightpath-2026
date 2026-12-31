@@ -177,6 +177,8 @@ function RootNavigator() {
 
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+          <Stack.Screen name="edit-profile" options={{ title: 'My profile' }} />
+          <Stack.Screen name="change-password" options={{ title: 'Change password' }} />
         </Stack.Protected>
       </Stack>
       </View>

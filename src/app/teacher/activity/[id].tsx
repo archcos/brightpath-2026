@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import { ListRow } from '@/components/ui/list-row';
 import { ErrorState, Loading } from '@/components/ui/query-state';
 import { Screen } from '@/components/ui/screen';
 import { Select } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
 import {
@@ -20,7 +21,6 @@ import {
   useTeacherPastClasses,
   useTeacherLessons,
 } from '@/hooks/teacher-queries';
-import { useTheme } from '@/hooks/use-theme';
 import { ApiError, errorMessage } from '@/services/api';
 import type { ActivityInput, ActivityType, ClassAssignment, TeacherActivityDetail } from '@/types/api';
 import { classKey, classOptions } from '@/utils/classes';
@@ -147,7 +147,6 @@ type ActivityFormProps = {
 };
 
 function ActivityForm({ id, initial, classes, pastClasses, progress, archived }: ActivityFormProps) {
-  const theme = useTheme();
   const lessons = useTeacherLessons();
   const save = useSaveActivity();
   const archive = useArchiveActivity();
@@ -289,7 +288,6 @@ function ActivityForm({ id, initial, classes, pastClasses, progress, archived }:
               value={form.reviewSuggested}
               onValueChange={set('reviewSuggested')}
               disabled={!editing}
-              trackColor={{ true: theme.primary }}
               accessibilityLabel="Suggest review"
             />
           }

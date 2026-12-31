@@ -75,6 +75,8 @@ export function makeUser(overrides: Partial<User> = {}): User {
     displayName: 'Maria Santos',
     sex: 'female',
     avatar: '👩',
+    avatarColor: null,
+    canEditProfile: true,
     role: 'parent',
     status: 'active',
     school: null,

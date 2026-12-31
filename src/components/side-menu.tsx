@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Animated, Modal, PanResponder, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Modal, PanResponder, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -8,6 +8,7 @@ import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { ListRow } from '@/components/ui/list-row';
+import { Switch } from '@/components/ui/switch';
 import { Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/context/auth-context';
 import { useSettings } from '@/context/settings-context';
@@ -17,7 +18,7 @@ import { ROLE_LABEL } from '@/utils/roles';
 
 const PANEL_WIDTH = 320;
 
-/** ☰ button that slides in a panel from the right with who's signed in, theme, settings and sign out. Swipe right to close. */
+/** ☰ button that slides in a panel from the right with who's signed in, their profile, settings and sign out. Swipe right to close. */
 export function SideMenu() {
   const theme = useTheme();
   const mode = useColorMode();
@@ -52,6 +53,8 @@ export function SideMenu() {
     onPanResponderRelease: (_e, g) => (g.dx > PANEL_WIDTH / 3 || g.vx > 0.5 ? hide() : animateTo(0)),
     onPanResponderTerminate: () => animateTo(0),
   });
+
+  const go = (href: Href) => () => hide(() => router.push(href));
 
   const confirmSignOut = () =>
     hide(async () => {
@@ -91,33 +94,51 @@ export function SideMenu() {
               {
                 backgroundColor: theme.background,
                 borderColor: theme.border,
-                paddingTop: insets.top + Spacing.three,
                 paddingBottom: insets.bottom + Spacing.three,
                 transform: [{ translateX: offset.interpolate({ inputRange: [0, 1], outputRange: [0, PANEL_WIDTH] }) }],
               },
             ]}>
-            <View style={styles.content}>
-              <View style={styles.who}>
-                <Avatar person={user} size={48} />
-                <View style={styles.flex}>
-                  <ThemedText type="smallBold">{user?.displayName}</ThemedText>
-                  <ThemedText type="caption" themeColor="textSecondary">
-                    {user ? ROLE_LABEL[user.role] : ''}
-                    {user?.school ? ` • ${user.school.name}` : ''}
-                  </ThemedText>
-                </View>
+            <View style={[styles.header, { backgroundColor: theme.hero, paddingTop: insets.top + Spacing.three }]}>
+              <View style={[styles.circle, { backgroundColor: theme.cyan }]} />
+              <View style={styles.top}>
+                <Avatar person={user} size={56} />
+                <Pressable
+                  onPress={() => hide()}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close menu"
+                  style={({ pressed }) => [styles.button, { backgroundColor: theme.heroSoft }, pressed && styles.pressed]}>
+                  <Icon name="close" color="onHero" />
+                </Pressable>
               </View>
-
               <View>
-                <ListRow
-                  icon={mode === 'dark' ? 'sun' : 'moon'}
-                  title={mode === 'dark' ? 'Light mode' : 'Dark mode'}
-                  onPress={() => update({ theme: mode === 'dark' ? 'light' : 'dark' })}
-                  right={<View />}
-                />
-                <ListRow icon="gear" title="Settings" onPress={() => hide(() => router.push('/settings'))} />
+                <ThemedText type="heading" themeColor="onHero">
+                  {user?.displayName}
+                </ThemedText>
+                <ThemedText type="small" themeColor="onHeroMuted">
+                  {user ? ROLE_LABEL[user.role] : ''}
+                  {user?.school ? ` • ${user.school.name}` : ''}
+                </ThemedText>
               </View>
             </View>
+
+            <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+              <ListRow icon="person" title="My profile" onPress={go('/edit-profile')} />
+              <ListRow icon="lock" tone="success" title="Change password" onPress={go('/change-password')} />
+              <ListRow icon="gear" tone="info" title="Settings" onPress={go('/settings')} />
+              <View style={[styles.line, { backgroundColor: theme.border }]} />
+              <ListRow
+                icon="moon"
+                tone="warning"
+                title="Dark mode"
+                right={
+                  <Switch
+                    value={mode === 'dark'}
+                    onValueChange={(v) => update({ theme: v ? 'dark' : 'light' })}
+                    accessibilityLabel="Dark mode"
+                  />
+                }
+              />
+            </ScrollView>
             <View style={styles.footer}>
               <Button variant="danger" icon="signOut" label="Sign out" onPress={confirmSignOut} />
             </View>
@@ -144,10 +165,12 @@ const styles = StyleSheet.create({
     maxWidth: '85%',
     height: '100%',
     borderLeftWidth: StyleSheet.hairlineWidth,
-    justifyContent: 'space-between',
   },
-  content: { paddingHorizontal: Spacing.three, gap: Spacing.three },
-  who: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  flex: { flex: 1, gap: Spacing.half },
+  header: { paddingHorizontal: Spacing.three, paddingBottom: Spacing.four, gap: Spacing.three, overflow: 'hidden' },
+  circle: { position: 'absolute', width: 180, height: 180, top: -90, right: -60, borderRadius: Radius.pill, opacity: 0.16 },
+  top: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
+  scroll: { flex: 1 },
+  content: { padding: Spacing.three, gap: Spacing.two },
+  line: { height: StyleSheet.hairlineWidth, marginVertical: Spacing.one },
   footer: { paddingHorizontal: Spacing.three },
 });

@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { useAuth } from '@/context/auth-context';
 import { useChildId } from '@/context/child-context';
 import {
   childApi,
@@ -160,6 +161,21 @@ export function useReadNotifications() {
 
 export function useNotificationPreferences() {
   return useQuery({ queryKey: keys.preferences, queryFn: () => meApi.preferences().then((r) => r.preferences) });
+}
+
+/** Saves the signed-in person's own profile. */
+export function useUpdateProfile() {
+  const qc = useQueryClient();
+  const { refresh } = useAuth();
+  return useMutation({
+    mutationFn: async (input: Parameters<typeof meApi.updateProfile>[0]) => {
+      await meApi.updateProfile(input);
+      // It's saved: a failed reload here only delays the new name showing up.
+      await refresh().catch(() => {});
+    },
+    // Their name is also on lists such as the admin's users.
+    onSuccess: () => qc.invalidateQueries(),
+  });
 }
 
 export function useSetNotificationPreference() {

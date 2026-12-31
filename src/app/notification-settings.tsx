@@ -1,12 +1,10 @@
-import { Switch } from 'react-native';
-
 import { NOTIFICATION_ICON } from '@/components/notification-icon';
 import { Card } from '@/components/ui/card';
 import { ListRow } from '@/components/ui/list-row';
 import { ErrorState, Loading } from '@/components/ui/query-state';
 import { Screen } from '@/components/ui/screen';
+import { Switch } from '@/components/ui/switch';
 import { useNotificationPreferences, useSetNotificationPreference } from '@/hooks/queries';
-import { useTheme } from '@/hooks/use-theme';
 import type { NotificationType } from '@/types/api';
 
 const OPTIONS: { type: NotificationType; title: string }[] = [
@@ -22,7 +20,6 @@ const OPTIONS: { type: NotificationType; title: string }[] = [
 ];
 
 export default function NotificationSettingsScreen() {
-  const theme = useTheme();
   const { data, isLoading, error, refetch } = useNotificationPreferences();
   const update = useSetNotificationPreference();
 
@@ -43,7 +40,6 @@ export default function NotificationSettingsScreen() {
                 <Switch
                   value={data[o.type]}
                   onValueChange={(v) => update.mutate({ [o.type]: v })}
-                  trackColor={{ true: theme.primary }}
                   accessibilityLabel={o.title}
                 />
               }

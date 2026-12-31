@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { PendantKeys } from '@/components/pendant-keys';
 import { PendantStatus } from '@/components/pendant-status';
@@ -18,11 +18,11 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/query-state';
 import { Screen } from '@/components/ui/screen';
 import { SearchField } from '@/components/ui/search-field';
 import { FilterRow, Select } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { TextField } from '@/components/ui/text-field';
 import { Fonts, Spacing } from '@/constants/theme';
 import { useAuth } from '@/context/auth-context';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { useTheme } from '@/hooks/use-theme';
 import {
   useAdminUsers,
   useAssignPendant,
@@ -295,7 +295,6 @@ function SectionsTab({ perms }: { perms: Permissions }) {
   const update = useUpdateSection();
   const settings = useSchoolSettings();
   const updateSettings = useUpdateSchoolSettings();
-  const theme = useTheme();
   const [grade, setGrade] = useState('');
   const [name, setName] = useState('');
   const [schoolYear, setSchoolYear] = useState(currentSchoolYear());
@@ -332,7 +331,6 @@ function SectionsTab({ perms }: { perms: Permissions }) {
               value={!!settings.data?.teachersAddSections}
               onValueChange={(on) => updateSettings.mutate({ teachersAddSections: on })}
               disabled={!perms.manage_sections || !settings.data || updateSettings.isPending}
-              trackColor={{ true: theme.primary }}
               accessibilityLabel="Teachers can add their own sections"
             />
           }
@@ -434,7 +432,6 @@ function PendantsTab({ perms }: { perms: Permissions }) {
   const teachers = useTeacherOptions();
   const settings = useSchoolSettings();
   const updateSettings = useUpdateSchoolSettings();
-  const theme = useTheme();
   const [code, setCode] = useState('');
   // The server returns a device key only once; it's kept here until the admin leaves the tab.
   const [shownKey, setShownKey] = useState<{ code: string; key: string }>();
@@ -508,7 +505,6 @@ function PendantsTab({ perms }: { perms: Permissions }) {
               value={!!settings.data?.teachersAddKeys}
               onValueChange={(on) => updateSettings.mutate({ teachersAddKeys: on })}
               disabled={!canManage || !settings.data || updateSettings.isPending}
-              trackColor={{ true: theme.primary }}
               accessibilityLabel="Teachers can make their own pendant keys"
             />
           }

@@ -2,6 +2,8 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+import type { AvatarColor } from '@/types/api';
+
 export const Colors = {
   light: {
     text: '#12142B',
@@ -58,6 +60,15 @@ export const Colors = {
     onSun: '#12142B',
   },
 } as const;
+
+/** Behind white initials, in light and dark mode. */
+export const AvatarColors: Record<AvatarColor, string> = {
+  violet: '#7C3AED',
+  green: '#15803D',
+  orange: '#B45309',
+  pink: '#BE185D',
+  teal: '#0F766E',
+};
 
 export type ThemeColors = { [K in keyof typeof Colors.light]: string };
 export type ThemeColor = keyof ThemeColors;

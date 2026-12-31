@@ -13,6 +13,9 @@ export type Sex = 'male' | 'female';
 /** A person's name as the server stores it. Display names ("First M. Last Jr.") are derived from it. */
 export type PersonName = { firstName: string; middleName: string | null; lastName: string; suffix: Suffix | null };
 
+/** The color behind someone's initials (server: AVATAR_COLORS in routes/schemas.js). Null = the default. */
+export type AvatarColor = 'violet' | 'green' | 'orange' | 'pink' | 'teal';
+
 export type User = PersonName & {
   id: number;
   email: string;
@@ -20,8 +23,11 @@ export type User = PersonName & {
   displayName: string;
   sex: Sex | null;
   avatar: string;
+  avatarColor: AvatarColor | null;
   role: Role;
   status: UserStatus;
+  /** False for a teacher until their school admin or a super admin lets them edit their own profile. */
+  canEditProfile: boolean;
   /** Teachers and school admins only. `active` is false when a super admin deactivated the school. */
   school: { id: number; name: string; active?: boolean } | null;
   createdAt: string;

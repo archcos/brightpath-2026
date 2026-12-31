@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { lastSyncLabel, PendantStatus } from '@/components/pendant-status';
+import { ProfileAccess } from '@/components/profile-access';
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -48,6 +49,7 @@ function UserEditor({ data }: { data: AdminUserDetail }) {
   const sections = useSections();
   const subjects = useSubjects();
   const update = useUpdateUser();
+  const access = useUpdateUser();
   const setAssignments = useSetAssignments();
   const { user } = data;
   const [role, setRole] = useState<SchoolRole>(user.role === 'teacher' ? 'teacher' : 'parent');
@@ -149,6 +151,15 @@ function UserEditor({ data }: { data: AdminUserDetail }) {
         )}
         <Button label="Save access" onPress={saveAccess} loading={update.isPending} disabled={!changed} />
       </Card>
+      )}
+
+      {canEdit && user.role === 'teacher' && user.status === 'active' && (
+        <ProfileAccess
+          allowed={user.canEditProfile}
+          onChange={(canEditProfile) => access.mutate({ id: user.id, patch: { canEditProfile } })}
+          saving={access.isPending}
+          error={access.error}
+        />
       )}
 
       {canEdit && user.role === 'teacher' && user.status === 'active' && (

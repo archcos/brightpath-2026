@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { SEX_LABEL } from '@/components/sex-field';
 import { SubjectIcon } from '@/components/subject-icon';
@@ -8,18 +8,20 @@ import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import type { IconName, Tone } from '@/components/ui/icon';
+import { Icon, type IconName, type Tone } from '@/components/ui/icon';
 import { ListRow } from '@/components/ui/list-row';
 import { Screen } from '@/components/ui/screen';
 import { Section } from '@/components/ui/section';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/context/auth-context';
 import { useChild } from '@/context/child-context';
 import { useChildProfile } from '@/hooks/queries';
+import { useTheme } from '@/hooks/use-theme';
 import { confirmDestructive } from '@/utils/confirm';
 import { sectionName } from '@/utils/format';
 
 export default function ProfileScreen() {
+  const theme = useTheme();
   const { user: parent, children, signOut } = useAuth();
   const { child, selectChild } = useChild();
   const { data: profile } = useChildProfile();
@@ -50,6 +52,13 @@ export default function ProfileScreen() {
               @{parent?.username}
             </ThemedText>
           </View>
+          <Pressable
+            onPress={() => router.push('/edit-profile')}
+            accessibilityRole="button"
+            accessibilityLabel="Edit my profile"
+            style={({ pressed }) => [styles.edit, { backgroundColor: theme.heroSoft }, pressed && styles.pressed]}>
+            <Icon name="edit" color="onHero" />
+          </Pressable>
         </View>
       }>
       <Section title="My children">
@@ -130,6 +139,8 @@ function Fact({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   parent: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   flex: { flex: 1, gap: Spacing.half },
+  edit: { width: 44, height: 44, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
+  pressed: { opacity: 0.7 },
   childRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   facts: { flexDirection: 'row', gap: Spacing.three, marginVertical: Spacing.two },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.three, rowGap: Spacing.two },

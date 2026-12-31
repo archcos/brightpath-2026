@@ -1,7 +1,8 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { ProfileAccess } from '@/components/profile-access';
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -11,10 +12,10 @@ import { ListRow } from '@/components/ui/list-row';
 import { ErrorState, Loading } from '@/components/ui/query-state';
 import { Screen } from '@/components/ui/screen';
 import { Select } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/context/auth-context';
 import { useSchools, useSetPermissions, useSuperUpdateUser, useSuperUser } from '@/hooks/super-queries';
-import { useTheme } from '@/hooks/use-theme';
 import type { Permission, Role, SuperUserDetail, UserStatus } from '@/types/api';
 import { confirmDestructive } from '@/utils/confirm';
 import { PERMISSION_LABEL, ROLE_LABEL, roleOptions, STATUS_LABEL, STATUS_OPTIONS, STATUS_TONE } from '@/utils/roles';
@@ -33,10 +34,10 @@ export default function SuperUserScreen() {
 }
 
 function UserEditor({ data }: { data: SuperUserDetail }) {
-  const theme = useTheme();
   const { user: me } = useAuth();
   const schools = useSchools();
   const update = useSuperUpdateUser();
+  const access = useSuperUpdateUser();
   const setPermissions = useSetPermissions();
   const { user, permissions } = data;
   const [role, setRole] = useState<Role>(user.role);
@@ -133,6 +134,15 @@ function UserEditor({ data }: { data: SuperUserDetail }) {
         )}
       </Card>
 
+      {user.role === 'teacher' && user.status === 'active' && (
+        <ProfileAccess
+          allowed={user.canEditProfile}
+          onChange={(canEditProfile) => access.mutate({ id: user.id, patch: { canEditProfile } })}
+          saving={access.isPending}
+          error={access.error}
+        />
+      )}
+
       {user.role === 'admin' && permissions && (
         <Card>
           <ThemedText type="subtitle">Permissions</ThemedText>
@@ -146,7 +156,6 @@ function UserEditor({ data }: { data: SuperUserDetail }) {
                   value={permissions[p]}
                   onValueChange={(v) => togglePermission(p, v)}
                   disabled={setPermissions.isPending}
-                  trackColor={{ true: theme.primary }}
                   accessibilityLabel={PERMISSION_LABEL[p].title}
                 />
               }

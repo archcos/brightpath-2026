@@ -50,7 +50,7 @@ const useAdminMutation = <TArgs, TResult>(fn: (args: TArgs) => Promise<TResult>)
 
 export const useCreateUser = () => useAdminMutation(adminApi.createUser);
 export const useUpdateUser = () =>
-  useAdminMutation(({ id, patch }: { id: number; patch: { role?: 'parent' | 'teacher'; status?: UserStatus } }) =>
+  useAdminMutation(({ id, patch }: { id: number; patch: Parameters<typeof adminApi.updateUser>[1] }) =>
     adminApi.updateUser(id, patch),
   );
 export const useSetAssignments = () =>

@@ -2,7 +2,7 @@ import { type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Avatar } from '@/components/ui/avatar';
+import { Avatar, type AvatarPerson } from '@/components/ui/avatar';
 import { Icon, IconTile, type IconName, type Tone } from '@/components/ui/icon';
 import { Spacing } from '@/constants/theme';
 
@@ -10,7 +10,7 @@ type ListRowProps = {
   icon?: IconName;
   tone?: Tone;
   /** Someone's initials instead of an icon. */
-  person?: { firstName: string; lastName: string };
+  person?: AvatarPerson;
   title: string;
   subtitle?: string;
   right?: ReactNode;
