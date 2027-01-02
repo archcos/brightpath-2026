@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -93,6 +93,13 @@ export default function PendingScreen() {
       )}
       <Button label="Check again" onPress={check} loading={checking} />
       <Button variant="ghost" label="Sign out" onPress={confirmSignOut} />
+      {user?.status === 'pending' && (
+        <Button
+          variant="ghost"
+          label="Delete my account"
+          onPress={() => Linking.openURL('https://brightpath-solutions.online/delete-account')}
+        />
+      )}
     </Screen>
   );
 }

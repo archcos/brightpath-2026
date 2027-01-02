@@ -27,9 +27,10 @@ import { API_ORIGIN, ApiError } from '@/services/api';
 
 SplashScreen.preventAutoHideAsync();
 
-// Don't retry requests the server has definitively rejected, or ones dropped because the user signed out.
+// Don't retry requests the server has definitively rejected, ones dropped because the user signed out, or ones that
+// already waited the full time limit.
 const shouldRetry = (count: number, error: Error) =>
-  !(error instanceof ApiError && ((error.status >= 400 && error.status < 500) || error.code === 'stale_session')) &&
+  !(error instanceof ApiError && ((error.status >= 400 && error.status < 500) || error.code === 'stale_session' || error.code === 'timeout')) &&
   count < 2;
 
 export default function RootLayout() {

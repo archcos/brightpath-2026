@@ -68,12 +68,16 @@ describe('errors', () => {
     await expect(api('/me')).rejects.toMatchObject({ status: 0, code: 'network' });
   });
 
-  it('gives up after 20 seconds instead of hanging forever', async () => {
+  it('waits out a sleeping server, but gives up after 2 minutes instead of hanging forever', async () => {
     jest.useFakeTimers();
     mockApi({ 'GET /me': hang });
 
     const request = api('/me');
-    jest.advanceTimersByTime(20_000);
+    const settled = jest.fn();
+    request.catch(settled);
+    await jest.advanceTimersByTimeAsync(119_000);
+    expect(settled).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1_000);
 
     await expect(request).rejects.toMatchObject({ status: 0, code: 'timeout' });
   });

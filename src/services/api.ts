@@ -23,7 +23,8 @@ function resolveApiOrigin() {
 
 export const API_ORIGIN = resolveApiOrigin();
 const BASE_URL = `${API_ORIGIN}/api/v1`;
-const REQUEST_TIMEOUT_MS = 20_000;
+// Long, because the live server sleeps when idle and has taken over a minute to wake.
+const REQUEST_TIMEOUT_MS = 120_000;
 
 /** 403 codes meaning "your account changed (pending, disabled, school deactivated)", not "wrong screen". */
 const ACCOUNT_STATE_CODES = new Set(['account_pending', 'account_inactive', 'school_inactive']);

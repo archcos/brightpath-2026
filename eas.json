@@ -18,7 +18,8 @@
       }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": { "EXPO_PUBLIC_API_URL": "https://brightpath-backend-cup5.onrender.com" }
     }
   },
   "submit": {

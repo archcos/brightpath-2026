@@ -70,6 +70,12 @@ export default function SettingsScreen() {
               {errorMessage(signOutOthers.error)}
             </ThemedText>
           )}
+          <ListRow
+            icon="person"
+            title="Delete my account"
+            subtitle="Opens the request form on our website"
+            onPress={() => Linking.openURL('https://brightpath-solutions.online/delete-account')}
+          />
         </Card>
       </Section>
 
